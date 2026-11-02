@@ -18,7 +18,7 @@ export const seedDatabase = async () => {
   try {
     // 1. Seed/Upsert Users
     const defaultUsers = [
-      { empId: 'EMP001', name: 'System Admin', email: 'admin@astroved.com', password: 'astroved_admin_2026', phone: '+91 98765 43200', department: 'Analytics', designation: 'Super Admin', role: 'Super Admin', status: 'Active', createdDate: '2025-01-01', lastLogin: '2026-07-14 16:30' },
+      { empId: 'EMP001', name: 'System Admin', email: 'admin@astroved.com', password: '27&H9k^co3jt0Tc7$Zf~x2', phone: '+91 98765 43200', department: 'Analytics', designation: 'Super Admin', role: 'Super Admin', status: 'Active', createdDate: '2025-01-01', lastLogin: '2026-07-14 16:30' },
     ];
     for (const u of defaultUsers) {
       await User.findOneAndUpdate({ empId: u.empId }, u, { upsert: true, new: true });
