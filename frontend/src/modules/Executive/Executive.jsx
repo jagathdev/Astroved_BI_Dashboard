@@ -43,6 +43,39 @@ const Executive = () => {
   const [topProductsSearch, setTopProductsSearch] = useState('');
   const [recentOrdersSearch, setRecentOrdersSearch] = useState('');
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+  const [activeView, setActiveView] = useState('executive');
+  const [salesInsightsData, setSalesInsightsData] = useState(null);
+  const [salesInsightsLoading, setSalesInsightsLoading] = useState(false);
+
+  useEffect(() => {
+    if (activeView !== 'salesInsights') return;
+    let active = true;
+    const fetchSalesInsights = async () => {
+      setSalesInsightsLoading(true);
+      try {
+        const baseDate = endDate ? new Date(endDate) : new Date();
+        const todayStr = baseDate.toISOString().split('T')[0];
+        const tomorrow = new Date(baseDate);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        const monthStartStr = `${todayStr.slice(0, 8)}01`;
+
+        const [dailyRes, monthlyRes] = await Promise.all([
+          api.getDailySalesDashboard(todayStr, tomorrowStr).catch(() => ({})),
+          api.getMonthlySalesDashboard(monthStartStr, tomorrowStr).catch(() => ({}))
+        ]);
+        if (active) {
+          setSalesInsightsData({ ...monthlyRes, ...dailyRes, dailyRes, monthlyRes, reportDate: todayStr });
+        }
+      } catch (err) {
+        console.error('Failed to load sales insights:', err);
+      } finally {
+        if (active) setSalesInsightsLoading(false);
+      }
+    };
+    fetchSalesInsights();
+    return () => { active = false; };
+  }, [activeView, startDate, endDate]);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -1089,7 +1122,28 @@ const Executive = () => {
           ))}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-between md:justify-end">
+          <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-gray-200 dark:border-slate-700">
+            <button
+              onClick={() => setActiveView('executive')}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] font-semibold whitespace-nowrap transition-all ${activeView === 'executive'
+                ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+                }`}
+            >
+              Executive View
+            </button>
+            <button
+              onClick={() => setActiveView('salesInsights')}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] font-semibold whitespace-nowrap transition-all ${activeView === 'salesInsights'
+                ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+                }`}
+            >
+              Sales Insights View
+            </button>
+          </div>
+
           <button
             onClick={() => handleExportClick('CSV')}
             className="flex items-center gap-1.5 bg-[#f0f7ff] dark:bg-blue-500/10 text-[#2563eb] dark:text-blue-400 border border-[#bfdbfe] dark:border-blue-500/20 hover:bg-[#dbeafe] dark:hover:bg-blue-500/30 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-sm"
@@ -1117,347 +1171,497 @@ const Executive = () => {
         </div>
       </div>
 
-      {/* ----------------- KPI CARDS: 5 on Top, 4 on Bottom (Centered) ----------------- */}
-      <div className="space-y-4">
-        {/* Top Row: 5 Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {[
-            { title: 'Daily Revenue', value: showRevenue ? formatDollar(kpi.dailyRevenue.current) : '***', change: `${kpi.dailyRevenue.compChange >= 0 ? '+' : ''}${kpi.dailyRevenue.compChange}% vs Yesterday`, badgeColor: kpi.dailyRevenue.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
-            { title: 'MTD Revenue', value: showRevenue ? formatDollar(kpi.mtdRevenue.current) : '***', change: `${kpi.mtdRevenue.compChange >= 0 ? '+' : ''}${kpi.mtdRevenue.compChange}% vs Last Month`, badgeColor: kpi.mtdRevenue.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
-            { title: 'YTD Revenue', value: showRevenue ? formatDollar(kpi.ytdRevenue.current) : '***', change: `${kpi.ytdRevenue.compChange >= 0 ? '+' : ''}${kpi.ytdRevenue.compChange}% vs Last Year`, badgeColor: kpi.ytdRevenue.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
-            { title: `Orders (today)`, value: kpi.orders.current.toLocaleString(), change: `${kpi.orders.compChange >= 0 ? '+' : ''}${kpi.orders.compChange}% vs Yesterday`, badgeColor: kpi.orders.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
-            { title: `Customers (today)`, value: kpi.customers?.current?.toLocaleString() || '0', change: `${(kpi.customers?.compChange || 0) >= 0 ? '+' : ''}${kpi.customers?.compChange || 0}% vs Yesterday`, badgeColor: (kpi.customers?.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' }
-          ].map((card, index) => (
-            <div key={index} className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-4 md:p-5 flex flex-col items-center justify-center text-center relative group">
-              <span className="text-[12px] md:text-[13px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 md:mb-2">{card.title}</span>
-              <span className="text-xl sm:text-2xl lg:text-2xl font-normal tracking-tight text-slate-900 dark:text-white mb-1.5 md:mb-2 px-1">
-                {card.value}
-              </span>
-              <span className={`text-[10px] font-medium flex items-center ${card.badgeColor}`}>
-                {card.change}
-              </span>
-              {card.showQuery && (
-                <button
-                  onClick={() => setShowQueryModal(true)}
-                  className="absolute top-2 right-2 p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-md transition-colors opacity-0 group-hover:opacity-100"
-                  title="View Daily Revenue Query"
+      {activeView === 'salesInsights' ? (
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 sm:p-6 shadow-sm space-y-5 sm:space-y-6">
+          <div className="text-center">
+            <h2 className="text-lg sm:text-2xl font-bold text-slate-800 dark:text-white">
+              Sales Insights for {salesInsightsData?.reportDate || endDate || new Date().toISOString().split('T')[0]}
+            </h2>
+          </div>
+
+          {salesInsightsLoading ? (
+            <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">
+              Loading Sales Insights...
+            </div>
+          ) : (() => {
+            const si = salesInsightsData || {};
+            const dailyCg = si.dailyRes?.currencyGrowth || si.currencyGrowth || {};
+            const monthlyCg = si.monthlyRes?.currencyGrowth || si.currencyGrowth || {};
+            const sumArr = (arr) => Array.isArray(arr) ? arr.reduce((a, b) => a + Number(b || 0), 0) : 0;
+
+            const hasDailyCg = Array.isArray(dailyCg.usd) || Array.isArray(dailyCg.inr) || Array.isArray(dailyCg.myr);
+            const todayIdx = Array.isArray(monthlyCg.inr) && monthlyCg.inr.length >= 2 ? monthlyCg.inr.length - 2 : 0;
+
+            const dailyUsd = hasDailyCg ? sumArr(dailyCg.usd) : (Array.isArray(monthlyCg.usd) ? Number(monthlyCg.usd[todayIdx] || 0) : 0);
+            const dailyInr = hasDailyCg ? sumArr(dailyCg.inr) : (Array.isArray(monthlyCg.inr) ? Number(monthlyCg.inr[todayIdx] || 0) : 0);
+            const dailyMyr = hasDailyCg ? sumArr(dailyCg.myr) : (Array.isArray(monthlyCg.myr) ? Number(monthlyCg.myr[todayIdx] || 0) : 0);
+            const dailyEventsTotal = (si.dailyRes?.eventSales || si.eventSales || []).reduce((s, r) => s + Number(r.currentRevenue ?? r.revenue ?? 0), 0);
+            const dailyTotal = si.dailyRes?.salesKpiData?.dailyRevenue?.current || (dailyUsd + dailyInr + dailyMyr) || dailyEventsTotal;
+
+            const mtdUsd = Array.isArray(monthlyCg.usd) ? sumArr(monthlyCg.usd) : 0;
+            const mtdInr = Array.isArray(monthlyCg.inr) ? sumArr(monthlyCg.inr) : 0;
+            const mtdMyr = Array.isArray(monthlyCg.myr) ? sumArr(monthlyCg.myr) : 0;
+            const mtdTotal = si.monthlyRes?.salesKpiData?.mtdRevenue?.current ?? (mtdUsd + mtdInr + mtdMyr);
+
+            const yesterdayEvents = si.dailyRes?.eventSales || si.eventSales || [];
+            const monthEvents = si.monthlyRes?.salesByEventName || si.monthlyRes?.eventSales || si.salesByEventName || [];
+            const quarterSpecials = si.monthlyRes?.quarterSpecials || si.dailyRes?.quarterSpecials || si.quarterSpecials || [];
+
+            const renderEventTable = (title, headerBg, rows) => {
+              const totalQty = rows.reduce((sum, r) => sum + Number(r.quantity || r.qty || 0), 0);
+              const totalRev = rows.reduce((sum, r) => sum + Number(r.currentRevenue ?? r.revenue ?? 0), 0);
+              return (
+                <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden flex flex-col">
+                  <div className={`${headerBg} text-white text-center font-bold text-xs py-2 px-3`}>
+                    {title}
+                  </div>
+                  <div className="overflow-x-auto flex-1">
+                    <table className="w-full text-[11px] sm:text-xs">
+                      <thead>
+                        <tr className="bg-cyan-500 text-white">
+                          <th className="text-left py-2 px-2 sm:px-3 font-semibold">Event</th>
+                          <th className="text-right py-2 px-1.5 sm:px-2 font-semibold">Qty</th>
+                          <th className="text-right py-2 px-2 sm:px-3 font-semibold">Revenue</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {rows.length === 0 ? (
+                          <tr>
+                            <td colSpan={3} className="py-6 text-center text-slate-400">No data available</td>
+                          </tr>
+                        ) : (
+                          rows.map((row, idx) => (
+                            <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                              <td className="py-1.5 px-2 sm:px-3 text-slate-700 dark:text-slate-300 truncate max-w-[115px] sm:max-w-[160px]" title={row.eventName || row.event || row.name}>
+                                {row.eventName || row.event || row.name || 'N/A'}
+                              </td>
+                              <td className="py-1.5 px-1.5 sm:px-2 text-right text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                {Number(row.quantity || row.qty || 0).toLocaleString()}
+                              </td>
+                              <td className="py-1.5 px-2 sm:px-3 text-right font-medium text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                {Number(row.currentRevenue ?? row.revenue ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                      <tfoot>
+                        <tr className="bg-slate-100 dark:bg-slate-800 font-bold text-slate-800 dark:text-white border-t border-slate-200 dark:border-slate-700">
+                          <td className="py-2 px-2 sm:px-3 text-right">Total:</td>
+                          <td className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">{totalQty.toLocaleString()}</td>
+                          <td className="py-2 px-2 sm:px-3 text-right text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                            {totalRev.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              );
+            };
+
+            return (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-emerald-500 text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">USD REVENUE</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyUsd) : '***'}</div>
+                  </div>
+                  <div className="bg-amber-400 text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">INR REVENUE</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyInr) : '***'}</div>
+                  </div>
+                  <div className="bg-lime-500 text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">MYR REVENUE</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyMyr) : '***'}</div>
+                  </div>
+                  <div className="bg-black text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL REVENUE</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyTotal) : '***'}</div>
+                  </div>
+                </div>
+
+                <div className="bg-red-600 text-white text-center font-bold text-sm py-2.5 rounded-lg shadow-sm">
+                  Total Sales Insights for this Month
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-emerald-500 text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL USD</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdUsd) : '***'}</div>
+                  </div>
+                  <div className="bg-amber-400 text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL INR</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdInr) : '***'}</div>
+                  </div>
+                  <div className="bg-lime-500 text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL MYR</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdMyr) : '***'}</div>
+                  </div>
+                  <div className="bg-black text-white rounded-xl p-5 text-center shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">MONTH TOTAL</div>
+                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdTotal) : '***'}</div>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">INR</span> - India, Nepal, Sri Lanka &nbsp;|&nbsp;
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">USD</span> - USA &amp; Others &nbsp;|&nbsp;
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">MYR</span> - Malaysia, Philippines, China, Singapore
+                </p>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  {renderEventTable('Yesterday Sales By Event', 'bg-slate-600', yesterdayEvents)}
+                  {renderEventTable('Month Sales By Event', 'bg-black', monthEvents)}
+                  {renderEventTable('Quarter Specials Revenue', 'bg-red-600', quarterSpecials)}
+                </div>
+              </>
+            );
+          })()}
+        </div>
+      ) : (
+        <>
+          {/* ----------------- KPI CARDS: 5 on Top, 4 on Bottom (Centered) ----------------- */}
+          <div className="space-y-4">
+            {/* Top Row: 5 Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {[
+                { title: 'Daily Revenue', value: showRevenue ? formatDollar(kpi.dailyRevenue.current) : '***', change: `${kpi.dailyRevenue.compChange >= 0 ? '+' : ''}${kpi.dailyRevenue.compChange}% vs Yesterday`, badgeColor: kpi.dailyRevenue.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+                { title: 'MTD Revenue', value: showRevenue ? formatDollar(kpi.mtdRevenue.current) : '***', change: `${kpi.mtdRevenue.compChange >= 0 ? '+' : ''}${kpi.mtdRevenue.compChange}% vs Last Month`, badgeColor: kpi.mtdRevenue.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+                { title: 'YTD Revenue', value: showRevenue ? formatDollar(kpi.ytdRevenue.current) : '***', change: `${kpi.ytdRevenue.compChange >= 0 ? '+' : ''}${kpi.ytdRevenue.compChange}% vs Last Year`, badgeColor: kpi.ytdRevenue.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+                { title: `Orders (today)`, value: kpi.orders.current.toLocaleString(), change: `${kpi.orders.compChange >= 0 ? '+' : ''}${kpi.orders.compChange}% vs Yesterday`, badgeColor: kpi.orders.compChange >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+                { title: `Customers (today)`, value: kpi.customers?.current?.toLocaleString() || '0', change: `${(kpi.customers?.compChange || 0) >= 0 ? '+' : ''}${kpi.customers?.compChange || 0}% vs Yesterday`, badgeColor: (kpi.customers?.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' }
+              ].map((card, index) => (
+                <div key={index} className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-4 md:p-5 flex flex-col items-center justify-center text-center relative group">
+                  <span className="text-[12px] md:text-[13px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 md:mb-2">{card.title}</span>
+                  <span className="text-xl sm:text-2xl lg:text-2xl font-normal tracking-tight text-slate-900 dark:text-white mb-1.5 md:mb-2 px-1">
+                    {card.value}
+                  </span>
+                  <span className={`text-[10px] font-medium flex items-center ${card.badgeColor}`}>
+                    {card.change}
+                  </span>
+                  {card.showQuery && (
+                    <button
+                      onClick={() => setShowQueryModal(true)}
+                      className="absolute top-2 right-2 p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-md transition-colors opacity-0 group-hover:opacity-100"
+                      title="View Daily Revenue Query"
+                    >
+                      <Database size={14} />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom Row: 4 Cards (Centered) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:w-4/5 lg:mx-auto">
+              {[
+                { title: 'Avg Order Value (Today)', value: showRevenue ? formatDollar(kpi.aov?.current || 0) : '🔒', change: `${(kpi.aov?.compChange || 0) > 0 ? '+' : ''}${(kpi.aov?.compChange || 0)}% vs Yesterday`, badgeColor: (kpi.aov?.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+                { title: 'Avg Revenue per User (This Month)', value: showRevenue ? formatDollar(kpi.arpu?.current || 0) : '🔒', change: `${(kpi.arpu?.compChange || 0) > 0 ? '+' : ''}${(kpi.arpu?.compChange || 0)}% vs Last Month`, badgeColor: (kpi.arpu?.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+                { title: 'Year over Year Growth', value: showRevenue ? `${kpi.yoyGrowth?.current > 0 ? '+' : ''}${(kpi.yoyGrowth?.current || 0).toFixed(1)}%` : '🔒', change: `vs YTD Last Year`, badgeColor: (kpi.yoyGrowth?.current || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' },
+                { title: 'Forecast (This Month)', value: showRevenue ? formatDollar(kpi.forecast.current) : '🔒', change: `${(kpi.forecast.compChange || 0) > 0 ? '+' : ''}${(kpi.forecast.compChange || 0)}% Trending`, badgeColor: (kpi.forecast.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' }
+              ].map((card, index) => (
+                <div key={index} className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-4 md:p-5 flex flex-col items-center justify-center text-center">
+                  <span className="text-[12px] md:text-[13px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 md:mb-2">{card.title}</span>
+                  <span className="text-xl sm:text-2xl lg:text-2xl font-normal tracking-tight text-slate-900 dark:text-white mb-1.5 md:mb-2 px-1">
+                    {card.value}
+                  </span>
+                  <span className={`text-[10px] font-medium flex items-center ${card.badgeColor}`}>
+                    {card.change}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ----------------- ROW 2: CHARTS ROW (Revenue line, Category donut, Channel donut) ----------------- */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            {/* Revenue Overview */}
+            <div className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-5">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Revenue Overview</h4>
+                <select
+                  value={revenueOverviewFilter}
+                  onChange={(e) => setRevenueOverviewFilter(e.target.value)}
+                  className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 px-2 py-1 rounded focus:outline-none cursor-pointer"
                 >
-                  <Database size={14} />
-                </button>
+                  <option value="Today">Today</option>
+                  <option value="This Week">This Week</option>
+                  <option value="This Month">This Month</option>
+                  <option value="This Year">This Year</option>
+                </select>
+              </div>
+              {showRevenue ? (
+                <EChartWrapper option={revenueOverviewOption} height="220px" />
+              ) : (
+                <div className="h-64 flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
+                  <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
+                  <span>Your role profile does not have permission to view revenue summary.</span>
+                </div>
               )}
             </div>
-          ))}
-        </div>
 
-        {/* Bottom Row: 4 Cards (Centered) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:w-4/5 lg:mx-auto">
-          {[
-            { title: 'Avg Order Value (Today)', value: showRevenue ? formatDollar(kpi.aov?.current || 0) : '🔒', change: `${(kpi.aov?.compChange || 0) > 0 ? '+' : ''}${(kpi.aov?.compChange || 0)}% vs Yesterday`, badgeColor: (kpi.aov?.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' },
-            { title: 'Avg Revenue per User (This Month)', value: showRevenue ? formatDollar(kpi.arpu?.current || 0) : '🔒', change: `${(kpi.arpu?.compChange || 0) > 0 ? '+' : ''}${(kpi.arpu?.compChange || 0)}% vs Last Month`, badgeColor: (kpi.arpu?.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' },
-            { title: 'Year over Year Growth', value: showRevenue ? `${kpi.yoyGrowth?.current > 0 ? '+' : ''}${(kpi.yoyGrowth?.current || 0).toFixed(1)}%` : '🔒', change: `vs YTD Last Year`, badgeColor: (kpi.yoyGrowth?.current || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' },
-            { title: 'Forecast (This Month)', value: showRevenue ? formatDollar(kpi.forecast.current) : '🔒', change: `${(kpi.forecast.compChange || 0) > 0 ? '+' : ''}${(kpi.forecast.compChange || 0)}% Trending`, badgeColor: (kpi.forecast.compChange || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500' }
-          ].map((card, index) => (
-            <div key={index} className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-4 md:p-5 flex flex-col items-center justify-center text-center">
-              <span className="text-[12px] md:text-[13px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 md:mb-2">{card.title}</span>
-              <span className="text-xl sm:text-2xl lg:text-2xl font-normal tracking-tight text-slate-900 dark:text-white mb-1.5 md:mb-2 px-1">
-                {card.value}
-              </span>
-              <span className={`text-[10px] font-medium flex items-center ${card.badgeColor}`}>
-                {card.change}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ----------------- ROW 2: CHARTS ROW (Revenue line, Category donut, Channel donut) ----------------- */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* Revenue Overview */}
-        <div className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-5">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Revenue Overview</h4>
-            <select
-              value={revenueOverviewFilter}
-              onChange={(e) => setRevenueOverviewFilter(e.target.value)}
-              className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 px-2 py-1 rounded focus:outline-none cursor-pointer"
-            >
-              <option value="Today">Today</option>
-              <option value="This Week">This Week</option>
-              <option value="This Month">This Month</option>
-              <option value="This Year">This Year</option>
-            </select>
-          </div>
-          {showRevenue ? (
-            <EChartWrapper option={revenueOverviewOption} height="220px" />
-          ) : (
-            <div className="h-64 flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
-              <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
-              <span>Your role profile does not have permission to view revenue summary.</span>
-            </div>
-          )}
-        </div>
-
-        {/* Revenue by Category */}
-        <div className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-5">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Revenue by Category</h4>
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 px-2 py-1 rounded focus:outline-none cursor-pointer"
-            >
-              <option value="Today">Today</option>
-              <option value="This Week">This Week</option>
-              <option value="This Month">This Month</option>
-              <option value="This Year">This Year</option>
-            </select>
-          </div>
-          {showRevenue ? (
-            <EChartWrapper option={{ ...categoryOption, legend: { ...categoryOption.legend, type: 'scroll' } }} height="300px" />
-          ) : (
-            <div className="h-64 flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
-              <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
-              <span>Your role profile does not have permission to view category breakdown.</span>
-            </div>
-          )}
-        </div>
-
-        {/* Revenue by Channel */}
-        <div className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-5">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Revenue by Channel</h4>
-            <select
-              value={channelFilter}
-              onChange={(e) => setChannelFilter(e.target.value)}
-              className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 px-2 py-1 rounded focus:outline-none cursor-pointer"
-            >
-              <option value="Today">Today</option>
-              <option value="This Week">This Week</option>
-              <option value="This Month">This Month</option>
-              <option value="This Year">This Year</option>
-            </select>
-          </div>
-          {showRevenue ? (
-            <EChartWrapper option={{ ...channelOption, legend: { ...channelOption.legend, type: 'scroll' } }} height="300px" />
-          ) : (
-            <div className="h-[300px] flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
-              <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
-              <span>Your role profile does not have permission to view channel breakdown.</span>
-            </div>
-          )}
-        </div>
-
-      </div>
-
-
-
-      {/* ----------------- ROW 3: LISTS & COMPARISONS (Top Selling, Recent Orders, Rev vs Target) ----------------- */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* Top Selling Products */}
-        <div className="bg-cosmic-card border border-cosmic-border rounded-xl flex flex-col justify-between overflow-hidden">
-          <div>
-            <div className="bg-[#f97316] p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-white">
-              <h4 className="font-semibold text-sm">Top Selling Products</h4>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-white/70" />
-                  <input
-                    type="text"
-                    placeholder="Search products..."
-                    value={topProductsSearch}
-                    onChange={(e) => setTopProductsSearch(e.target.value)}
-                    className="bg-white/20 border border-white/30 text-[11px] text-white pl-8 pr-3 py-1.5 rounded-full focus:outline-none focus:bg-white/30 placeholder-white/70 w-full sm:w-40 md:w-48 lg:w-56 transition-all"
-                  />
-                </div>
+            {/* Revenue by Category */}
+            <div className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-5">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Revenue by Category</h4>
                 <select
-                  value={topProductsFilter}
-                  onChange={(e) => setTopProductsFilter(e.target.value)}
-                  className="bg-white/20 border border-white/30 text-[11px] text-white px-2 py-1.5 rounded-md focus:outline-none cursor-pointer w-full sm:w-auto"
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 px-2 py-1 rounded focus:outline-none cursor-pointer"
                 >
-                  <option value="Today" className="text-black">Today</option>
-                  <option value="This Week" className="text-black">This Week</option>
-                  <option value="This Month" className="text-black">This Month</option>
-                  <option value="This Year" className="text-black">This Year</option>
+                  <option value="Today">Today</option>
+                  <option value="This Week">This Week</option>
+                  <option value="This Month">This Month</option>
+                  <option value="This Year">This Year</option>
                 </select>
               </div>
+              {showRevenue ? (
+                <EChartWrapper option={{ ...categoryOption, legend: { ...categoryOption.legend, type: 'scroll' } }} height="300px" />
+              ) : (
+                <div className="h-64 flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
+                  <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
+                  <span>Your role profile does not have permission to view category breakdown.</span>
+                </div>
+              )}
             </div>
-            <div className="overflow-x-auto">
-              <div className="overflow-x-auto w-full ">
-                <table className="w-full text-left text-[11px] border-collapse relative">
-                  <thead className="bg-[#6868f9] text-white sticky top-0 z-10 shadow-sm">
-                    <tr>
-                      <th className="py-2 px-3 font-medium w-8">#</th>
-                      <th className="py-2 px-3 font-medium">Product</th>
-                      <th className="py-2 px-3 font-medium text-right w-24">Revenue ($)</th>
-                      <th className="py-2 px-3 font-medium text-right w-16">Orders</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-cosmic-border/30 text-cosmic-text">
-                    {topProductsPage.currentData.map((prod) => (
-                      <tr key={prod.id} className="hover:bg-cosmic-card-hover transition-colors">
-                        <td className="py-2 px-3 font-mono text-cosmic-muted">{prod.id}</td>
-                        <td className="py-2 px-3 font-semibold text-cosmic-text">{prod.name}</td>
-                        <td className="py-2 px-3 text-right font-semibold whitespace-nowrap">
-                          {showRevenue ? formatDollar(prod.revenue) : '🔒 Restricted'}
-                        </td>
-                        <td className="py-2 px-3 text-right font-mono text-cosmic-muted">{prod.orders.toLocaleString()}</td>
+
+            {/* Revenue by Channel */}
+            <div className="bg-cosmic-card border border-cosmic-border rounded-xl shadow-sm p-5">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Revenue by Channel</h4>
+                <select
+                  value={channelFilter}
+                  onChange={(e) => setChannelFilter(e.target.value)}
+                  className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 px-2 py-1 rounded focus:outline-none cursor-pointer"
+                >
+                  <option value="Today">Today</option>
+                  <option value="This Week">This Week</option>
+                  <option value="This Month">This Month</option>
+                  <option value="This Year">This Year</option>
+                </select>
+              </div>
+              {showRevenue ? (
+                <EChartWrapper option={{ ...channelOption, legend: { ...channelOption.legend, type: 'scroll' } }} height="300px" />
+              ) : (
+                <div className="h-[300px] flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
+                  <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
+                  <span>Your role profile does not have permission to view channel breakdown.</span>
+                </div>
+              )}
+            </div>
+
+          </div>
+
+
+
+          {/* ----------------- ROW 3: LISTS & COMPARISONS (Top Selling, Recent Orders, Rev vs Target) ----------------- */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            {/* Top Selling Products */}
+            <div className="bg-cosmic-card border border-cosmic-border rounded-xl flex flex-col justify-between overflow-hidden">
+              <div>
+                <div className="bg-[#f97316] p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-white">
+                  <h4 className="font-semibold text-sm">Top Selling Products</h4>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <div className="relative w-full sm:w-auto">
+                      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-white/70" />
+                      <input
+                        type="text"
+                        placeholder="Search products..."
+                        value={topProductsSearch}
+                        onChange={(e) => setTopProductsSearch(e.target.value)}
+                        className="bg-white/20 border border-white/30 text-[11px] text-white pl-8 pr-3 py-1.5 rounded-full focus:outline-none focus:bg-white/30 placeholder-white/70 w-full sm:w-40 md:w-48 lg:w-56 transition-all"
+                      />
+                    </div>
+                    <select
+                      value={topProductsFilter}
+                      onChange={(e) => setTopProductsFilter(e.target.value)}
+                      className="bg-white/20 border border-white/30 text-[11px] text-white px-2 py-1.5 rounded-md focus:outline-none cursor-pointer w-full sm:w-auto"
+                    >
+                      <option value="Today" className="text-black">Today</option>
+                      <option value="This Week" className="text-black">This Week</option>
+                      <option value="This Month" className="text-black">This Month</option>
+                      <option value="This Year" className="text-black">This Year</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <div className="overflow-x-auto w-full ">
+                    <table className="w-full text-left text-[11px] border-collapse relative">
+                      <thead className="bg-[#6868f9] text-white sticky top-0 z-10 shadow-sm">
+                        <tr>
+                          <th className="py-2 px-3 font-medium w-8">#</th>
+                          <th className="py-2 px-3 font-medium">Product</th>
+                          <th className="py-2 px-3 font-medium text-right w-24">Revenue ($)</th>
+                          <th className="py-2 px-3 font-medium text-right w-16">Orders</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-cosmic-border/30 text-cosmic-text">
+                        {topProductsPage.currentData.map((prod) => (
+                          <tr key={prod.id} className="hover:bg-cosmic-card-hover transition-colors">
+                            <td className="py-2 px-3 font-mono text-cosmic-muted">{prod.id}</td>
+                            <td className="py-2 px-3 font-semibold text-cosmic-text">{prod.name}</td>
+                            <td className="py-2 px-3 text-right font-semibold whitespace-nowrap">
+                              {showRevenue ? formatDollar(prod.revenue) : '🔒 Restricted'}
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono text-cosmic-muted">{prod.orders.toLocaleString()}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <Pagination {...topProductsPage} />
+              </div>
+            </div>
+
+            {/* Recent Orders */}
+            <div className="bg-cosmic-card border border-cosmic-border rounded-xl flex flex-col justify-between overflow-hidden">
+              <div className="p-3">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                  <h4 className="font-semibold text-sm text-cosmic-text">Recent Orders</h4>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <div className="relative w-full sm:w-auto">
+                      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-cosmic-muted" />
+                      <input
+                        type="text"
+                        placeholder="Search orders..."
+                        value={recentOrdersSearch}
+                        onChange={(e) => setRecentOrdersSearch(e.target.value)}
+                        className="bg-cosmic-bg border border-cosmic-border text-[11px] text-cosmic-text pl-8 pr-3 py-1.5 rounded-full focus:outline-none focus:border-indigo-500/50 placeholder-cosmic-muted w-full sm:w-40 md:w-48 lg:w-56 transition-all"
+                      />
+                    </div>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value));
+                        setOrderPage(1);
+                      }}
+                      className="bg-cosmic-bg border border-cosmic-border text-[11px] text-cosmic-muted px-2 py-1.5 rounded-md focus:outline-none cursor-pointer w-full sm:w-auto"
+                    >
+                      <option value={10}>10</option>
+                      <option value={25}>25</option>
+                      <option value={50}>50</option>
+                      <option value={100}>100</option>
+                      <option value={999999}>All</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-[11px] border-collapse relative">
+                    <thead className="bg-[#6868f9] text-white sticky top-0 z-10 shadow-sm">
+                      <tr>
+                        <th className="py-2 px-3 font-medium">Order ID</th>
+                        <th className="py-2 px-3 font-medium">Date</th>
+                        <th className="py-2 px-3 font-medium">Customer</th>
+                        <th className="py-2 px-3 font-medium">Product Name</th>
+                        <th className="py-2 px-3 font-medium text-right">Amount ($)</th>
+                        <th className="py-2 px-3 font-medium text-center">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-cosmic-border/30 text-cosmic-text">
+                      {(operationalData?.recentActivity?.orders?.filter(order =>
+                        !recentOrdersSearch ||
+                        order.OrderId?.toString().includes(recentOrdersSearch) ||
+                        order.ProductName?.toLowerCase().includes(recentOrdersSearch.toLowerCase()) ||
+                        order.UserName?.toLowerCase().includes(recentOrdersSearch.toLowerCase())
+                      ) || []).map((order, idx) => (
+                        <tr key={idx} className="hover:bg-cosmic-card-hover transition-colors">
+                          <td className="py-2 px-3 font-mono text-indigo-400">#{order.OrderId}</td>
+                          <td className="py-2 px-3 text-cosmic-muted">{order.DateStr}</td>
+                          <td className="py-2 px-3">
+                            <span className="block font-semibold text-cosmic-text truncate max-w-[120px]" title={order.UserName}>{order.UserName || '-'}</span>
+                          </td>
+                          <td className="py-2 px-3">
+                            <div className="max-w-[150px] truncate" title={order.ProductName}>
+                              {order.ProductName || '-'}
+                            </div>
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono">
+                            {showRevenue ? `$${Number(order.Revenue || 0).toLocaleString()}` : '🔒 Restricted'}
+                          </td>
+                          <td className="py-2 px-3 text-center">
+                            <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${getStatusColor(order.Status)}`}>
+                              {order.Status || 'Unknown'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                      {(!operationalData?.recentActivity?.orders || operationalData.recentActivity.orders.length === 0) && (
+                        <tr>
+                          <td colSpan={6} className="text-center py-4 text-cosmic-muted">No orders found for the selected period.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                {operationalData?.recentActivity?.ordersTotal > pageSize && (
+                  <div className="mt-4 flex justify-between items-center bg-cosmic-bg/50 p-2 rounded-lg border border-cosmic-border">
+                    <div className="text-[10px] text-cosmic-muted">
+                      Showing {((orderPage - 1) * pageSize) + 1} to {Math.min(orderPage * pageSize, operationalData.recentActivity.ordersTotal)} of {operationalData.recentActivity.ordersTotal} entries
+                    </div>
+                    <Pagination
+                      currentPage={orderPage}
+                      totalPages={Math.ceil(operationalData.recentActivity.ordersTotal / pageSize)}
+                      prev={() => setOrderPage(p => Math.max(1, p - 1))}
+                      next={() => setOrderPage(p => Math.min(Math.ceil(operationalData.recentActivity.ordersTotal / pageSize), p + 1))}
+                      jump={(p) => setOrderPage(p)}
+                    />
+                  </div>
+                )}
               </div>
             </div>
-            <Pagination {...topProductsPage} />
-          </div>
-        </div>
 
-        {/* Recent Orders */}
-        <div className="bg-cosmic-card border border-cosmic-border rounded-xl flex flex-col justify-between overflow-hidden">
-          <div className="p-3">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-              <h4 className="font-semibold text-sm text-cosmic-text">Recent Orders</h4>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-cosmic-muted" />
-                  <input
-                    type="text"
-                    placeholder="Search orders..."
-                    value={recentOrdersSearch}
-                    onChange={(e) => setRecentOrdersSearch(e.target.value)}
-                    className="bg-cosmic-bg border border-cosmic-border text-[11px] text-cosmic-text pl-8 pr-3 py-1.5 rounded-full focus:outline-none focus:border-indigo-500/50 placeholder-cosmic-muted w-full sm:w-40 md:w-48 lg:w-56 transition-all"
-                  />
-                </div>
+            {/* Revenue vs Target */}
+            <div className="lg:col-span-2 bg-cosmic-card border border-cosmic-border p-4 rounded-xl">
+              <div className="flex justify-between items-center mb-3">
+                <h4 className="text-xs font-bold text-cosmic-text">Revenue vs Target</h4>
                 <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value));
-                    setOrderPage(1);
-                  }}
-                  className="bg-cosmic-bg border border-cosmic-border text-[11px] text-cosmic-muted px-2 py-1.5 rounded-md focus:outline-none cursor-pointer w-full sm:w-auto"
+                  value={targetComparisonFilter}
+                  onChange={(e) => setTargetComparisonFilter(e.target.value)}
+                  className="bg-cosmic-bg border border-cosmic-border text-[10px] text-cosmic-muted px-2 py-0.5 rounded focus:outline-none cursor-pointer"
                 >
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                  <option value={100}>100</option>
-                  <option value={999999}>All</option>
+                  <option value="Today">Today</option>
+                  <option value="This Week">This Week</option>
+                  <option value="This Month">This Month</option>
+                  <option value="This Year">This Year</option>
                 </select>
               </div>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[11px] border-collapse relative">
-                <thead className="bg-[#6868f9] text-white sticky top-0 z-10 shadow-sm">
-                  <tr>
-                    <th className="py-2 px-3 font-medium">Order ID</th>
-                    <th className="py-2 px-3 font-medium">Date</th>
-                    <th className="py-2 px-3 font-medium">Customer</th>
-                    <th className="py-2 px-3 font-medium">Product Name</th>
-                    <th className="py-2 px-3 font-medium text-right">Amount ($)</th>
-                    <th className="py-2 px-3 font-medium text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-cosmic-border/30 text-cosmic-text">
-                  {(operationalData?.recentActivity?.orders?.filter(order =>
-                    !recentOrdersSearch ||
-                    order.OrderId?.toString().includes(recentOrdersSearch) ||
-                    order.ProductName?.toLowerCase().includes(recentOrdersSearch.toLowerCase()) ||
-                    order.UserName?.toLowerCase().includes(recentOrdersSearch.toLowerCase())
-                  ) || []).map((order, idx) => (
-                    <tr key={idx} className="hover:bg-cosmic-card-hover transition-colors">
-                      <td className="py-2 px-3 font-mono text-indigo-400">#{order.OrderId}</td>
-                      <td className="py-2 px-3 text-cosmic-muted">{order.DateStr}</td>
-                      <td className="py-2 px-3">
-                        <span className="block font-semibold text-cosmic-text truncate max-w-[120px]" title={order.UserName}>{order.UserName || '-'}</span>
-                      </td>
-                      <td className="py-2 px-3">
-                        <div className="max-w-[150px] truncate" title={order.ProductName}>
-                          {order.ProductName || '-'}
-                        </div>
-                      </td>
-                      <td className="py-2 px-3 text-right font-mono">
-                        {showRevenue ? `$${Number(order.Revenue || 0).toLocaleString()}` : '🔒 Restricted'}
-                      </td>
-                      <td className="py-2 px-3 text-center">
-                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${getStatusColor(order.Status)}`}>
-                          {order.Status || 'Unknown'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                  {(!operationalData?.recentActivity?.orders || operationalData.recentActivity.orders.length === 0) && (
-                    <tr>
-                      <td colSpan={6} className="text-center py-4 text-cosmic-muted">No orders found for the selected period.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {operationalData?.recentActivity?.ordersTotal > pageSize && (
-              <div className="mt-4 flex justify-between items-center bg-cosmic-bg/50 p-2 rounded-lg border border-cosmic-border">
-                <div className="text-[10px] text-cosmic-muted">
-                  Showing {((orderPage - 1) * pageSize) + 1} to {Math.min(orderPage * pageSize, operationalData.recentActivity.ordersTotal)} of {operationalData.recentActivity.ordersTotal} entries
+              {showRevenue ? (
+                <EChartWrapper option={targetOption} height="400px" />
+              ) : (
+                <div className="h-[400px] flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
+                  <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
+                  <span>Your role profile does not have permission to view target matching.</span>
                 </div>
-                <Pagination
-                  currentPage={orderPage}
-                  totalPages={Math.ceil(operationalData.recentActivity.ordersTotal / pageSize)}
-                  prev={() => setOrderPage(p => Math.max(1, p - 1))}
-                  next={() => setOrderPage(p => Math.min(Math.ceil(operationalData.recentActivity.ordersTotal / pageSize), p + 1))}
-                  jump={(p) => setOrderPage(p)}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Revenue vs Target */}
-        <div className="lg:col-span-2 bg-cosmic-card border border-cosmic-border p-4 rounded-xl">
-          <div className="flex justify-between items-center mb-3">
-            <h4 className="text-xs font-bold text-cosmic-text">Revenue vs Target</h4>
-            <select
-              value={targetComparisonFilter}
-              onChange={(e) => setTargetComparisonFilter(e.target.value)}
-              className="bg-cosmic-bg border border-cosmic-border text-[10px] text-cosmic-muted px-2 py-0.5 rounded focus:outline-none cursor-pointer"
-            >
-              <option value="Today">Today</option>
-              <option value="This Week">This Week</option>
-              <option value="This Month">This Month</option>
-              <option value="This Year">This Year</option>
-            </select>
-          </div>
-          {showRevenue ? (
-            <EChartWrapper option={targetOption} height="400px" />
-          ) : (
-            <div className="h-[400px] flex flex-col items-center justify-center text-xs text-cosmic-muted font-bold bg-cosmic-card border border-cosmic-border rounded-xl">
-              <span className="mb-1 text-base text-cosmic-accent">🔒 Access Restricted</span>
-              <span>Your role profile does not have permission to view target matching.</span>
+              )}
             </div>
-          )}
-        </div>
 
-      </div >
+          </div >
 
 
-      {/* Daily Revenue Query Modal */}
-      {
-        showQueryModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 md:p-8">
-            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in duration-200">
-              <div className="flex items-center justify-between p-4 md:p-5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                <div className="flex items-center gap-2">
-                  <Database className="text-blue-500" size={20} />
-                  <h3 className="text-lg font-semibold text-slate-800 dark:text-white">Daily Revenue SQL Query</h3>
-                </div>
-                <button
-                  onClick={() => setShowQueryModal(false)}
-                  className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              <div className="p-4 md:p-6 overflow-auto flex-1 bg-slate-900">
-                <pre className="text-sm font-mono text-emerald-400 whitespace-pre-wrap break-words">
-                  {`SELECT OrderId,customerid,OrderDate,ProductName,EventName,Quantity,Currency, UsdPrice,        
+          {/* Daily Revenue Query Modal */}
+          {
+            showQueryModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 md:p-8">
+                <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in duration-200">
+                  <div className="flex items-center justify-between p-4 md:p-5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                    <div className="flex items-center gap-2">
+                      <Database className="text-blue-500" size={20} />
+                      <h3 className="text-lg font-semibold text-slate-800 dark:text-white">Daily Revenue SQL Query</h3>
+                    </div>
+                    <button
+                      onClick={() => setShowQueryModal(false)}
+                      className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <div className="p-4 md:p-6 overflow-auto flex-1 bg-slate-900">
+                    <pre className="text-sm font-mono text-emerald-400 whitespace-pre-wrap break-words">
+                      {`SELECT OrderId,customerid,OrderDate,ProductName,EventName,Quantity,Currency, UsdPrice,        
 Cast(UsdPriceDiscount As Decimal(18,2)) As UsdPriceDiscount, OrderType,PrimaryTracking,SecondaryTracking ,TrafficCategory        
 FROM (        
 SELECT                   
@@ -1654,12 +1858,14 @@ AND SL.ShopId = 1
 AND Convert(Date,GP.OrderDate) BETWEEN '2026-07-01' AND '2026-07-22'
 )A
 Order BY OrderDate`}
-                </pre>
+                    </pre>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        )
-      }
+            )
+          }
+        </>
+      )}
 
     </div >
   );

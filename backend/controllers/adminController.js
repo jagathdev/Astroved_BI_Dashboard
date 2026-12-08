@@ -2563,7 +2563,8 @@ export const dispatchSlackAlert = async (webhookUrl, messageBlocks) => {
     if (response.ok) {
       console.log('[Alert Dispatcher] Successfully sent Slack alert!');
     } else {
-      console.warn('[Alert Dispatcher] Slack API returned status:', response.status);
+      const errText = await response.text().catch(() => '');
+      console.warn('[Alert Dispatcher] Slack API returned status:', response.status, errText);
     }
   } catch (error) {
     console.error('[Alert Dispatcher] Failed to dispatch Slack alert:', error);
@@ -2676,5 +2677,3 @@ export const startAlertCronJobs = () => {
 
   console.log('[Alert Cron] Initialized alert cron job to run every minute.');
 };
-
-

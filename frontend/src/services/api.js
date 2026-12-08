@@ -160,7 +160,7 @@ export const api = {
     if (startDate && endDate) {
       url += `?startDate=${startDate}&endDate=${endDate}`;
     }
-    
+
     const now = Date.now();
     const cacheKey = `ai_insights_${url}`;
     const cached = dashboardCache.get(cacheKey);
@@ -168,11 +168,11 @@ export const api = {
     if (cached && (now - cached.timestamp < 3 * 60 * 1000)) {
       return cached.data;
     }
-    
+
     const data = await fetch(url, { method: 'POST' }).then(handleResponse);
     dashboardCache.set(cacheKey, { data, timestamp: now });
     setTimeout(() => dashboardCache.delete(cacheKey), 3 * 60 * 1000);
-    
+
     return data;
   },
 
@@ -205,6 +205,8 @@ export const api = {
 
   // Dashboard Metrics
   getExecutiveDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/executive?startDate=${startDate}&endDate=${endDate}`),
+  getDailySalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/daily?startDate=${startDate}&endDate=${endDate}`),
+  getMonthlySalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/monthly?startDate=${startDate}&endDate=${endDate}`),
   getDailySalesDashboard: (dailyDate) => fetchWithCache(`/api/dashboard/sales/daily?dailyDate=${dailyDate}`),
   getMonthlySalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/monthly?startDate=${startDate}&endDate=${endDate}`),
   getBannerSalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/banner?startDate=${startDate}&endDate=${endDate}`),

@@ -203,8 +203,6 @@ export const getExecutiveDashboard = async (req, res) => {
               ELSE @minRequiredDate
           END;
 
-          
-
           -- 0. KPI Query
           ;WITH ValidOrders AS (
               SELECT 
