@@ -24,8 +24,7 @@ import {
   getNewsletterDashboard,
   getSEODashboard,
   getCustomerDashboard,
-  getCustomerMetrics,
-  getOperationalDashboard
+  getCustomerMetrics
 } from './dashboardController.js';
 
 // Map collection name to Model
@@ -1230,7 +1229,6 @@ const fetchDashboardDataInternal = async (controllerFn, queryParams) => {
   });
 };
 
-
 export const generateAndSavePDF = async (scheduleName, dashboards, period) => {
   const safeName = scheduleName.replace(/\s+/g, '_');
   let browser = null;
@@ -1255,7 +1253,7 @@ export const generateAndSavePDF = async (scheduleName, dashboards, period) => {
     const tempDir = path.join(process.cwd(), 'temp_reports');
     if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const frontendUrl = process.env.FRONTEND_URL;
 
     // Convert 'All Dashboards' into an explicit list if selected
     let dashboardList = Array.isArray(dashboards) ? dashboards : [dashboards];
@@ -1459,7 +1457,7 @@ export const sendReportEmail = async (name, recipients, format, isAutomated = fa
 
     if (dashboards.includes('Sales Dashboard') || dashboards.includes('All Dashboards')) {
       htmlHandled = true;
-      const { sendSalesDataEmail } = await import('../utils/emailUtils.js');
+      const { sendSalesDataEmail } = await import('../utils/email/salesEmail.js');
 
       // We need both the Daily range and the Monthly range so the DB queries correctly
       const dailyDateRange = getDateRangeForPeriod('Daily');
@@ -1554,7 +1552,7 @@ export const sendReportEmail = async (name, recipients, format, isAutomated = fa
       console.log(`[Report Scheduler] SUCCESS: Sent Master Sales HTML Template to ${recipients}`);
     } else if (dashboards.includes('Daily Sales Dashboard')) {
       htmlHandled = true;
-      const { sendDailySalesTemplateEmail } = await import('../utils/emailUtils.js');
+      const { sendDailySalesTemplateEmail } = await import('../utils/email/salesEmail.js');
       const dailyDateRange = getDateRangeForPeriod('Daily');
       const monthlyDateRange = getDateRangeForPeriod('Monthly');
 
@@ -1576,7 +1574,7 @@ export const sendReportEmail = async (name, recipients, format, isAutomated = fa
 
     if (dashboards.includes('Newsletter Performance') || dashboards.includes('All Dashboards')) {
       htmlHandled = true;
-      const { sendNewsletterDataEmail } = await import('../utils/emailUtils.js');
+      const { sendNewsletterDataEmail } = await import('../utils/email/newsletterEmail.js');
 
       const dailyDateRange = getDateRangeForPeriod('Daily');
       const monthlyDateRange = getDateRangeForPeriod('Monthly');
@@ -2423,8 +2421,8 @@ export const startBackupScheduler = async () => {
 
 let reportCronJob = null;
 
-
 let pdfPregenCronJob = null;
+
 export const startPDFPregenerationCron = () => {
   if (mongoose.connection.readyState !== 1) return;
   if (pdfPregenCronJob) pdfPregenCronJob.stop();
@@ -2548,132 +2546,4 @@ export const startReportCronJobs = () => {
   console.log('[Report Cron] Initialized report cron job to run every minute.');
 };
 
-// -------------------------------------------------------------------------
-// SLACK & ALERTS SCHEDULER
-// -------------------------------------------------------------------------
-
-export const dispatchSlackAlert = async (webhookUrl, messageBlocks) => {
-  if (!webhookUrl || webhookUrl.trim() === '') return;
-  try {
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ blocks: messageBlocks })
-    });
-    if (response.ok) {
-      console.log('[Alert Dispatcher] Successfully sent Slack alert!');
-    } else {
-      const errText = await response.text().catch(() => '');
-      console.warn('[Alert Dispatcher] Slack API returned status:', response.status, errText);
-    }
-  } catch (error) {
-    console.error('[Alert Dispatcher] Failed to dispatch Slack alert:', error);
-  }
-};
-
-export const evaluateAndDispatchAlerts = async (isManualTest = false) => {
-  try {
-    const settings = await NotificationSetting.findOne({});
-    const webhookUrl = (settings?.slackWebhook || '').trim() || process.env.SLACK_WEBHOOK_URL;
-
-    if (!webhookUrl) {
-      if (isManualTest) throw new Error('Slack webhook is not configured in Notification Settings or .env file.');
-      return;
-    }
-
-    // 1. Revenue Alert
-    if (settings.rules?.revenueAlerts || isManualTest) {
-      // Find Daily Revenue Target
-      const revenueTargetDoc = await TargetMetric.findOne({ name: 'Daily Revenue', type: 'Revenue' });
-      const revenueTarget = revenueTargetDoc ? parseFloat(revenueTargetDoc.value.replace(/[^0-9.]/g, '')) : 1000000;
-
-      // In a real app, this would query the live GA4/Stripe DB.
-      // For now, we simulate today's revenue.
-      const simulatedTodayRevenue = 820000;
-
-      if (simulatedTodayRevenue < revenueTarget) {
-        const dropPercentage = Math.round(((revenueTarget - simulatedTodayRevenue) / revenueTarget) * 100);
-
-        const revenueAlertBlocks = [
-          {
-            type: 'header',
-            text: { type: 'plain_text', text: '📉 Revenue Alert', emoji: true }
-          },
-          {
-            type: 'section',
-            fields: [
-              { type: 'mrkdwn', text: `*Today's Revenue:* ₹${simulatedTodayRevenue.toLocaleString('en-IN')}` },
-              { type: 'mrkdwn', text: `*Target:* ₹${revenueTarget.toLocaleString('en-IN')}` }
-            ]
-          },
-          {
-            type: 'section',
-            text: { type: 'mrkdwn', text: `⚠️ Revenue is below target by *${dropPercentage}%*.` }
-          }
-        ];
-
-        await dispatchSlackAlert(webhookUrl, revenueAlertBlocks);
-      }
-    }
-
-    // 2. KPI Alert
-    if (settings.rules?.kpiAlerts || isManualTest) {
-      // Example: Newsletter Open Rate drops below 30%
-      const nlpKPI = await KPI.findOne({ name: 'Newsletter Open Rate' });
-
-      const simulatedPrevOpenRate = 42;
-      const simulatedCurrentOpenRate = 28;
-
-      if (simulatedCurrentOpenRate < 30) {
-        const kpiAlertBlocks = [
-          {
-            type: 'header',
-            text: { type: 'plain_text', text: '📊 KPI Alert', emoji: true }
-          },
-          {
-            type: 'section',
-            text: { type: 'mrkdwn', text: `Newsletter Open Rate dropped from *${simulatedPrevOpenRate}%* to *${simulatedCurrentOpenRate}%*.` }
-          }
-        ];
-
-        await dispatchSlackAlert(webhookUrl, kpiAlertBlocks);
-      }
-    }
-
-    return { success: true, message: 'Alerts evaluated and dispatched.' };
-
-  } catch (err) {
-    console.error('[Alert Dispatcher] Error evaluating alerts:', err);
-    throw err;
-  }
-};
-
-export const triggerTestAlert = async (req, res) => {
-  try {
-    const result = await evaluateAndDispatchAlerts(true);
-    res.json(result);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-let alertCronJob = null;
-
-export const startAlertCronJobs = () => {
-  if (mongoose.connection.readyState !== 1) {
-    console.log('[Alert Cron] Skipping alert cron: Database offline.');
-    return;
-  }
-
-  if (alertCronJob) {
-    alertCronJob.stop();
-  }
-
-  // Run every minute to check for alert thresholds
-  alertCronJob = cron.schedule('* * * * *', async () => {
-    console.log('[Alert Cron] Evaluating system alerts...');
-    await evaluateAndDispatchAlerts(false);
-  });
-
-  console.log('[Alert Cron] Initialized alert cron job to run every minute.');
-};
+export { dispatchSlackAlert, evaluateAndDispatchAlerts, triggerTestAlert, startAlertCronJobs } from './alertController.js';

@@ -43,16 +43,6 @@ const MonthlyCustomers = () => {
   };
 
   const userPermissions = JSON.parse(localStorage.getItem('astroved_permissions') || '{}');
-  if (userPermissions && userPermissions.data && userPermissions.data.viewCustomer === false) {
-    return (
-      <div className="p-6 text-center bg-cosmic-card border border-cosmic-border rounded-2xl max-w-md mx-auto mt-10">
-        <h3 className="text-sm font-extrabold text-cosmic-text mb-2 flex items-center justify-center space-x-1.5">
-          <span>🔒 Access Restricted</span>
-        </h3>
-        <p className="text-xs text-cosmic-muted">Your role profile does not have permission to view Customer cohorts or reports.</p>
-      </div>
-    );
-  }
 
   const [metricsPeriod, setMetricsPeriod] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -297,6 +287,17 @@ const MonthlyCustomers = () => {
     !revTrafficSearch || item.source?.toLowerCase().includes(revTrafficSearch.toLowerCase())
   );
   const revByTrafficPage = usePagination(filteredRevTraffic, 10);
+
+  if (userPermissions && userPermissions.data && userPermissions.data.viewCustomer === false) {
+    return (
+      <div className="p-6 text-center bg-cosmic-card border border-cosmic-border rounded-2xl max-w-md mx-auto mt-10">
+        <h3 className="text-sm font-extrabold text-cosmic-text mb-2 flex items-center justify-center space-x-1.5">
+          <span>🔒 Access Restricted</span>
+        </h3>
+        <p className="text-xs text-cosmic-muted">Your role profile does not have permission to view Customer cohorts or reports.</p>
+      </div>
+    );
+  }
 
   return (
     <div id="dashboard-export-area" className="space-y-6">

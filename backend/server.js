@@ -9,7 +9,7 @@ import { seedDatabase } from './seed.js';
 import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
-import { startBackupScheduler, startReportCronJobs, startAlertCronJobs, startPDFPregenerationCron } from './controllers/adminController.js';
+import { startBackupScheduler, startReportCronJobs, startAlertCronJobs } from './controllers/adminController.js';
 import { connectMSSQL } from './config/mssql.js';
 
 // Load Environment variables
@@ -54,7 +54,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
 // Error handling middleware
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error(err.stack);
   res.status(500).json({ message: 'Something went wrong!', error: err.message });
 });

@@ -16,8 +16,8 @@ import {
   getMSSQLData,
   getNewsletterDashboard,
   getAllEventNames,
-  getOperationalDashboard
 } from '../controllers/dashboardController.js';
+import { getOperationalDashboard } from '../controllers/operationsController.js';
 
 const router = express.Router();
 

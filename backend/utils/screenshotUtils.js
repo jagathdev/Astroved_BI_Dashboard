@@ -4,7 +4,7 @@ export const generateDashboardScreenshot = async (module = 'sales-export') => {
   let browser = null;
   try {
     // Determine frontend URL (fallback to localhost for local testing)
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const frontendUrl = process.env.FRONTEND_URL;
     // Use the print token configured in App.jsx to bypass auth and UI wrappers
     const targetUrl = `${frontendUrl}/?print=true&token=astroved_pdf_secret_123&module=${module}`;
 
