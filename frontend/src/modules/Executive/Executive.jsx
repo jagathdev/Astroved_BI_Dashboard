@@ -53,19 +53,17 @@ const Executive = () => {
     const fetchSalesInsights = async () => {
       setSalesInsightsLoading(true);
       try {
-        const baseDate = endDate ? new Date(endDate) : new Date();
-        const todayStr = baseDate.toISOString().split('T')[0];
-        const tomorrow = new Date(baseDate);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const tomorrowStr = tomorrow.toISOString().split('T')[0];
-        const monthStartStr = `${todayStr.slice(0, 8)}01`;
+        const yest = new Date();
+        yest.setDate(yest.getDate() - 1);
+        const yesterdayStr = yest.toISOString().split('T')[0];
+        const monthStartStr = `${yesterdayStr.slice(0, 8)}01`;
 
         const [dailyRes, monthlyRes] = await Promise.all([
-          api.getDailySalesDashboard(todayStr, tomorrowStr).catch(() => ({})),
-          api.getMonthlySalesDashboard(monthStartStr, tomorrowStr).catch(() => ({}))
+          api.getDailySalesDashboard(yesterdayStr, yesterdayStr).catch(() => ({})),
+          api.getMonthlySalesDashboard(monthStartStr, yesterdayStr).catch(() => ({}))
         ]);
         if (active) {
-          setSalesInsightsData({ ...monthlyRes, ...dailyRes, dailyRes, monthlyRes, reportDate: todayStr });
+          setSalesInsightsData({ ...monthlyRes, ...dailyRes, dailyRes, monthlyRes, reportDate: yesterdayStr });
         }
       } catch (err) {
         console.error('Failed to load sales insights:', err);
@@ -1185,12 +1183,12 @@ const Executive = () => {
             </div>
           ) : (() => {
             const si = salesInsightsData || {};
-            const dailyCg = si.dailyRes?.currencyGrowth || si.currencyGrowth || {};
+            const dailyCg = si.dailyRes?.currencyGrowth || {};
             const monthlyCg = si.monthlyRes?.currencyGrowth || si.currencyGrowth || {};
             const sumArr = (arr) => Array.isArray(arr) ? arr.reduce((a, b) => a + Number(b || 0), 0) : 0;
 
             const hasDailyCg = Array.isArray(dailyCg.usd) || Array.isArray(dailyCg.inr) || Array.isArray(dailyCg.myr);
-            const todayIdx = Array.isArray(monthlyCg.inr) && monthlyCg.inr.length >= 2 ? monthlyCg.inr.length - 2 : 0;
+            const todayIdx = Array.isArray(monthlyCg.inr) && monthlyCg.inr.length >= 1 ? monthlyCg.inr.length - 1 : 0;
 
             const dailyUsd = hasDailyCg ? sumArr(dailyCg.usd) : (Array.isArray(monthlyCg.usd) ? Number(monthlyCg.usd[todayIdx] || 0) : 0);
             const dailyInr = hasDailyCg ? sumArr(dailyCg.inr) : (Array.isArray(monthlyCg.inr) ? Number(monthlyCg.inr[todayIdx] || 0) : 0);
