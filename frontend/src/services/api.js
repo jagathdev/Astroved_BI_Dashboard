@@ -21,6 +21,7 @@ const handleResponse = async (response) => {
 };
 
 const dashboardCache = new Map();
+const inFlightRequests = new Map();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 const isReload = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]?.type === 'reload';
@@ -33,21 +34,29 @@ const fetchWithCache = async (url) => {
     return cached.data;
   }
 
+  if (inFlightRequests.has(url)) {
+    return inFlightRequests.get(url);
+  }
+
   let finalUrl = url;
   if (isReload) {
     const separator = url.includes('?') ? '&' : '?';
     finalUrl = `${url}${separator}refresh=true`;
   }
 
-  const data = await fetch(finalUrl).then(handleResponse);
-  dashboardCache.set(url, { data, timestamp: now });
+  const requestPromise = fetch(finalUrl)
+    .then(handleResponse)
+    .then((data) => {
+      dashboardCache.set(url, { data, timestamp: Date.now() });
+      setTimeout(() => dashboardCache.delete(url), CACHE_TTL);
+      return data;
+    })
+    .finally(() => {
+      inFlightRequests.delete(url);
+    });
 
-  // Automatically clear the cache data after 5 minutes
-  setTimeout(() => {
-    dashboardCache.delete(url);
-  }, CACHE_TTL);
-
-  return data;
+  inFlightRequests.set(url, requestPromise);
+  return requestPromise;
 };
 
 export const api = {

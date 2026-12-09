@@ -45,6 +45,9 @@ app.get('/health', (req, res) => {
   res.json({ status: 'OK', message: 'AstroVed BI API Server is running.' });
 });
 
+// Disable ETag so Express always returns 200 OK instead of 304 Not Modified
+app.disable('etag');
+
 // Routes
 app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes);

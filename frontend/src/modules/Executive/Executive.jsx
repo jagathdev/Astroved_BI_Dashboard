@@ -45,33 +45,39 @@ const Executive = () => {
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
   const [activeView, setActiveView] = useState('executive');
   const [salesInsightsData, setSalesInsightsData] = useState(null);
-  const [salesInsightsLoading, setSalesInsightsLoading] = useState(false);
+  const [dailyLoading, setDailyLoading] = useState(false);
+  const [monthlyLoading, setMonthlyLoading] = useState(false);
 
   useEffect(() => {
     if (activeView !== 'salesInsights') return;
     let active = true;
-    const fetchSalesInsights = async () => {
-      setSalesInsightsLoading(true);
-      try {
-        const yest = new Date();
-        yest.setDate(yest.getDate() - 1);
-        const yesterdayStr = yest.toISOString().split('T')[0];
-        const monthStartStr = `${yesterdayStr.slice(0, 8)}01`;
+    const yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    const yesterdayStr = yest.toISOString().split('T')[0];
+    const monthStartStr = `${yesterdayStr.slice(0, 8)}01`;
 
-        const [dailyRes, monthlyRes] = await Promise.all([
-          api.getDailySalesDashboard(yesterdayStr, yesterdayStr).catch(() => ({})),
-          api.getMonthlySalesDashboard(monthStartStr, yesterdayStr).catch(() => ({}))
-        ]);
+    setDailyLoading(true);
+    setMonthlyLoading(true);
+    setSalesInsightsData((prev) => ({ ...prev, reportDate: yesterdayStr }));
+
+    api.getDailySalesDashboard(yesterdayStr, yesterdayStr)
+      .then((dailyRes) => {
         if (active) {
-          setSalesInsightsData({ ...monthlyRes, ...dailyRes, dailyRes, monthlyRes, reportDate: yesterdayStr });
+          setSalesInsightsData((prev) => ({ ...prev, ...dailyRes, dailyRes, reportDate: yesterdayStr }));
         }
-      } catch (err) {
-        console.error('Failed to load sales insights:', err);
-      } finally {
-        if (active) setSalesInsightsLoading(false);
-      }
-    };
-    fetchSalesInsights();
+      })
+      .catch((err) => console.error('Failed to load daily sales insights:', err))
+      .finally(() => { if (active) setDailyLoading(false); });
+
+    api.getMonthlySalesDashboard(monthStartStr, yesterdayStr)
+      .then((monthlyRes) => {
+        if (active) {
+          setSalesInsightsData((prev) => ({ ...monthlyRes, ...prev, monthlyRes, reportDate: yesterdayStr }));
+        }
+      })
+      .catch((err) => console.error('Failed to load monthly sales insights:', err))
+      .finally(() => { if (active) setMonthlyLoading(false); });
+
     return () => { active = false; };
   }, [activeView, startDate, endDate]);
 
@@ -1177,11 +1183,7 @@ const Executive = () => {
             </h2>
           </div>
 
-          {salesInsightsLoading ? (
-            <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">
-              Loading Sales Insights...
-            </div>
-          ) : (() => {
+          {(() => {
             const si = salesInsightsData || {};
             const dailyCg = si.dailyRes?.currencyGrowth || {};
             const monthlyCg = si.monthlyRes?.currencyGrowth || si.currencyGrowth || {};
@@ -1260,47 +1262,63 @@ const Executive = () => {
 
             return (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-emerald-500 text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">USD REVENUE</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyUsd) : '***'}</div>
+                {dailyLoading ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="h-24 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                    ))}
                   </div>
-                  <div className="bg-amber-400 text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">INR REVENUE</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyInr) : '***'}</div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-emerald-500 text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">USD REVENUE</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyUsd) : '***'}</div>
+                    </div>
+                    <div className="bg-amber-400 text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">INR REVENUE</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyInr) : '***'}</div>
+                    </div>
+                    <div className="bg-lime-500 text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">MYR REVENUE</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyMyr) : '***'}</div>
+                    </div>
+                    <div className="bg-black text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL REVENUE</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyTotal) : '***'}</div>
+                    </div>
                   </div>
-                  <div className="bg-lime-500 text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">MYR REVENUE</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyMyr) : '***'}</div>
-                  </div>
-                  <div className="bg-black text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL REVENUE</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(dailyTotal) : '***'}</div>
-                  </div>
-                </div>
+                )}
 
                 <div className="bg-red-600 text-white text-center font-bold text-sm py-2.5 rounded-lg shadow-sm">
                   Total Sales Insights for this Month
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-emerald-500 text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL USD</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdUsd) : '***'}</div>
+                {monthlyLoading ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="h-24 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                    ))}
                   </div>
-                  <div className="bg-amber-400 text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL INR</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdInr) : '***'}</div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-emerald-500 text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL USD</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdUsd) : '***'}</div>
+                    </div>
+                    <div className="bg-amber-400 text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL INR</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdInr) : '***'}</div>
+                    </div>
+                    <div className="bg-lime-500 text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL MYR</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdMyr) : '***'}</div>
+                    </div>
+                    <div className="bg-black text-white rounded-xl p-5 text-center shadow-sm">
+                      <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">MONTH TOTAL</div>
+                      <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdTotal) : '***'}</div>
+                    </div>
                   </div>
-                  <div className="bg-lime-500 text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">TOTAL MYR</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdMyr) : '***'}</div>
-                  </div>
-                  <div className="bg-black text-white rounded-xl p-5 text-center shadow-sm">
-                    <div className="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">MONTH TOTAL</div>
-                    <div className="text-2xl font-bold">{showRevenue ? formatDollar(mtdTotal) : '***'}</div>
-                  </div>
-                </div>
+                )}
 
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">INR</span> - India, Nepal, Sri Lanka &nbsp;|&nbsp;
@@ -1309,9 +1327,22 @@ const Executive = () => {
                 </p>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  {renderEventTable('Yesterday Sales By Event', 'bg-slate-600', yesterdayEvents)}
-                  {renderEventTable('Month Sales By Event', 'bg-black', monthEvents)}
-                  {renderEventTable('Quarter Specials Revenue', 'bg-red-600', quarterSpecials)}
+                  {dailyLoading ? (
+                    <div className="h-64 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                  ) : (
+                    renderEventTable('Yesterday Sales By Event', 'bg-slate-600', yesterdayEvents)
+                  )}
+                  {monthlyLoading ? (
+                    <>
+                      <div className="h-64 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                      <div className="h-64 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                    </>
+                  ) : (
+                    <>
+                      {renderEventTable('Month Sales By Event', 'bg-black', monthEvents)}
+                      {renderEventTable('Quarter Specials Revenue', 'bg-red-600', quarterSpecials)}
+                    </>
+                  )}
                 </div>
               </>
             );
