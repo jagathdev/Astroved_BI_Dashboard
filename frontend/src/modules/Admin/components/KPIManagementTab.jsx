@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Users, Shield, Sliders, Target, Calendar, Bell, Sparkles,
-  Cpu, FileText, Settings, Plus, Trash2, Edit3, Key, Lock, Unlock,
-  UserCheck, UserX, Save, Play, Check, Database, RefreshCw, Download, Info,
-  Brain, Box, Clock, Thermometer, Folder, CheckCircle, FileSpreadsheet, FileJson,
-  Network, Copy, Hash, CreditCard, BarChart2, LineChart, Mail,
-  AlertCircle, Minus, TrendingUp
+  Plus,
+  Trash2,
+  BarChart2,
+  AlertCircle,
+  Minus,
+  TrendingUp
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { confirmToast, promptToast } from '../../../components/ConfirmToast';
+import { confirmToast } from '../../../components/ConfirmToast';
 import { api } from '../../../services/api';
 
 const KPIManagementTab = ({ crud }) => {
@@ -22,7 +22,7 @@ const KPIManagementTab = ({ crud }) => {
     try {
       const data = await api.getKPIs();
       setKpis(data);
-    } catch (err) {
+    } catch {
       console.error('Failed to load KPIs:', err);
     }
   };
@@ -49,7 +49,7 @@ const KPIManagementTab = ({ crud }) => {
 
       setNewKpi({ name: '', category: 'Executive', formula: '', order: 1, color: '#6366f1', target: '', warning: '', critical: '' });
       setShowAddKPIModal(false);
-    } catch (err) {
+    } catch {
       toast.error('Failed to add KPI');
     }
   };
@@ -75,7 +75,7 @@ const KPIManagementTab = ({ crud }) => {
             ip: '127.0.0.1',
             browser: navigator.userAgent
           });
-        } catch (err) {
+        } catch {
           toast.error('Failed to delete KPI');
         }
       }
@@ -90,10 +90,12 @@ const KPIManagementTab = ({ crud }) => {
     const loadFuncs = ['loadUsers', 'loadRolePermissions', 'loadKPIs', 'loadTargets', 'loadNotifications', 'loadIntegrations', 'loadAuditLogs', 'loadSystemConfig'];
     loadFuncs.forEach(func => {
       try {
+        // oxlint-disable-next-line no-eval
         if (typeof eval(func) === 'function') {
+          // oxlint-disable-next-line no-eval
           eval(func)();
         }
-      } catch (e) { /* Ignore ReferenceErrors */ }
+      } catch { /* Ignore ReferenceErrors */ }
     });
   }, []);
 

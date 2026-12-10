@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import EChartWrapper from '../../charts/EChartWrapper';
 import { useDateFilter } from '../../contexts/DateFilterContext';
-import { Calendar, Download, TrendingUp, TrendingDown, DollarSign, Users, ShoppingBag, Globe, AlertCircle } from 'lucide-react';
-import { Chart } from "react-google-charts";
+import { Calendar, TrendingUp } from 'lucide-react';
 import { api } from '../../services/api';
 import DailySales from './DailySales';
 import MonthlySales from './MonthlySales';
@@ -11,7 +9,7 @@ import { usePagination } from '../../hooks/usePagination';
 const salesCache = {};
 
 const Sales = ({ forceTab }) => {
-  const { startDate, endDate, setStartDate, setEndDate, dailyDate, setCalendarHidden } = useDateFilter();
+  const { startDate, endDate, _setStartDate, _setEndDate, dailyDate, setCalendarHidden } = useDateFilter();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(() => {
@@ -20,9 +18,9 @@ const Sales = ({ forceTab }) => {
     // Foolproof URL parsing directly from the full href string
     // This bypasses any issues with HashRouter stripping or relocating search params
     const urlString = window.location.href;
-    const isPrint = urlString.includes('print=true');
+    const _isPrint = urlString.includes('print=true');
     const periodMatch = urlString.match(/period=([^&#]+)/);
-    const queryPeriod = periodMatch ? decodeURIComponent(periodMatch[1]) : null;
+    const _queryPeriod = periodMatch ? decodeURIComponent(periodMatch[1]) : null;
 
     if (periodMatch && periodMatch[1]) {
       const qp = periodMatch[1].toLowerCase();
@@ -52,9 +50,9 @@ const Sales = ({ forceTab }) => {
     return () => setCalendarHidden(false); // Clean up on unmount
   }, [activeTab, setCalendarHidden]);
 
-  const [showAllSalesByEvent, setShowAllSalesByEvent] = useState(false);
-  const [showAllMonthSales, setShowAllMonthSales] = useState(false);
-  const [showAllRevenueSource, setShowAllRevenueSource] = useState(false);
+  const [_showAllSalesByEvent, _setShowAllSalesByEvent] = useState(false);
+  const [_showAllMonthSales, _setShowAllMonthSales] = useState(false);
+  const [_showAllRevenueSource, _setShowAllRevenueSource] = useState(false);
   const [showAllQuarterSpecials, setShowAllQuarterSpecials] = useState(false);
 
   useEffect(() => {
@@ -81,7 +79,7 @@ const Sales = ({ forceTab }) => {
           salesCache[cacheKey] = result;
           setData(result);
         }
-      } catch (err) {
+      } catch {
         console.error('Failed to load sales dashboard data:', err);
       } finally {
         if (active) {
@@ -97,23 +95,23 @@ const Sales = ({ forceTab }) => {
 
   const activeData = data || {};
   const {
-    categories = [],
-    countries = [],
+    _categories = [],
+    _countries = [],
     currencies = [],
-    bestSellers = [],
-    lowPerformers = [],
+    _bestSellers = [],
+    _lowPerformers = [],
     eventSales = [],
-    revenueSource = [],
-    salesByEventName = [],
-    specialsStoreItems = [],
-    quarterSpecials = []
+    _revenueSource = [],
+    _salesByEventName = [],
+    _specialsStoreItems = [],
+    _quarterSpecials = []
   } = activeData;
 
   const userPermissions = JSON.parse(localStorage.getItem('astroved_permissions') || '{}');
   const showRevenue = !userPermissions || !userPermissions.data || userPermissions.data.viewRevenue !== false;
 
   // Mini Sparkline Options
-  const makeSparklineOption = (color, dataValues) => ({
+  const _makeSparklineOption = (color, dataValues) => ({
     grid: { left: 0, right: 0, top: 5, bottom: 5 },
     xAxis: { type: 'category', show: false },
     yAxis: { type: 'value', show: false },
@@ -246,7 +244,7 @@ const Sales = ({ forceTab }) => {
         itemStyle: {
           borderRadius: 6
         },
-        data: (currencies || []).filter(curr => curr.value > 0).map((curr, index) => {
+        data: (currencies || []).filter(curr => curr.value > 0).map((curr, _index) => {
           const colors = {
             'INR Share': '#f97316', // Orange
             'USD Share': '#16a34a', // Green

@@ -18,12 +18,12 @@ const Newsletter = () => {
   const [nlCategory, setNlCategory] = useState([]);
   const [eventName, setEventName] = useState('All');
   const [allEvents, setAllEvents] = useState([]);
-  const [showAllCategorySales, setShowAllCategorySales] = useState(false);
-  const [showAllStatistics, setShowAllStatistics] = useState(false);
-  const [showAllDateWise, setShowAllDateWise] = useState(false);
-  const [showAllBreakup, setShowAllBreakup] = useState(false);
-  const [showAllSpecialEvents, setShowAllSpecialEvents] = useState(false);
-  const [showAllTypesCompared, setShowAllTypesCompared] = useState(false);
+  const [_showAllCategorySales, _setShowAllCategorySales] = useState(false);
+  const [_showAllStatistics, _setShowAllStatistics] = useState(false);
+  const [_showAllDateWise, _setShowAllDateWise] = useState(false);
+  const [_showAllBreakup, _setShowAllBreakup] = useState(false);
+  const [_showAllSpecialEvents, _setShowAllSpecialEvents] = useState(false);
+  const [_showAllTypesCompared, _setShowAllTypesCompared] = useState(false);
 
   const [kpiData, setKpiData] = useState({
     western: 0,
@@ -41,7 +41,7 @@ const Newsletter = () => {
   const [previousYearSummaryData, setPreviousYearSummaryData] = useState([]);
   const [eventsCompared, setEventsCompared] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [_error, setError] = useState(null);
 
   const [isExportingPDF, setIsExportingPDF] = useState(false);
   const [categorySearch, setCategorySearch] = useState('');
@@ -74,7 +74,7 @@ const Newsletter = () => {
       try {
         const events = await api.getAllEventNames();
         setAllEvents(events);
-      } catch (err) {
+      } catch {
         console.error("Failed to fetch all events", err);
       }
     };
@@ -134,7 +134,7 @@ const Newsletter = () => {
           setPreviousYearSummaryData(data.previousYearSummaryData);
         }
         setLoading(false);
-      } catch (err) {
+      } catch {
         console.error("Error fetching newsletter data:", err);
         setError("Failed to fetch data");
         setLoading(false);
@@ -163,7 +163,7 @@ const Newsletter = () => {
   const categorySalesPage = usePagination(filteredCategorySales, 10);
 
   const isMobileView = typeof window !== 'undefined' && window.innerWidth < 768;
-  const maxVisibleItems = isMobileView ? 5 : 12;
+  const _maxVisibleItems = isMobileView ? 5 : 12;
 
   const eventConversionChartOption = {
     tooltip: {
@@ -311,7 +311,7 @@ const Newsletter = () => {
   const [breakupSummary, setBreakupSummary] = useState([]);
 
   const [typesCompared, setTypesCompared] = useState([]);
-  const heatMapOption = {
+  const _heatMapOption = {
     tooltip: { trigger: 'item' },
     geo: {
       map: 'world',
@@ -418,7 +418,7 @@ const Newsletter = () => {
     item.date?.toLowerCase().includes(dateWiseSearch.toLowerCase())
   );
   const dateWisePerformancePage = usePagination(filteredDateWise, 10);
-  const overallPerformanceDataPage = usePagination(overallPerformanceData || [], 10);
+  const _overallPerformanceDataPage = usePagination(overallPerformanceData || [], 10);
   const breakupSummaryPage = usePagination(breakupSummary || [], 10);
   const typesComparedPage = usePagination(typesCompared || [], 10);
 
@@ -433,7 +433,7 @@ const Newsletter = () => {
     item.name?.toLowerCase().includes(specialEventsSearch.toLowerCase())
   );
   const specialEventsDataPage = usePagination(filteredSpecialEvents, 10);
-  const specialEventsPerformanceDataPage = usePagination(specialEventsPerformanceData || [], 10);
+  const _specialEventsPerformanceDataPage = usePagination(specialEventsPerformanceData || [], 10);
 
   const filteredEventsCompared = (eventsCompared || []).filter(item =>
     !eventsComparedSearch ||
@@ -575,7 +575,7 @@ const Newsletter = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-cosmic-border text-cosmic-text bg-cosmic-card">
-                    {(isExportingPDF ? (categorySales || []) : categorySalesPage.currentData).map((item, idx) => (
+                    {(isExportingPDF ? (categorySales || []) : categorySalesPage.currentData).map((item, _idx) => (
                       <tr
                         key={item.id}
                         className={`hover:bg-cosmic-bg transition-colors cursor-pointer ${eventName === item.name ? 'bg-indigo-500/20' : ''}`}
@@ -928,7 +928,7 @@ const Newsletter = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-cosmic-border text-cosmic-text bg-cosmic-card">
-                    {(isExportingPDF ? (overallEventsData || []) : overallEventsDataPage.currentData).map((item, idx) => (
+                    {(isExportingPDF ? (overallEventsData || []) : overallEventsDataPage.currentData).map((item, _idx) => (
                       <tr key={item.id} className="hover:bg-cosmic-bg transition-colors">
                         <td className="py-2.5 px-4">{item.name}</td>
                         <td className="py-2.5 px-4 text-right">${item.nlw.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -981,7 +981,7 @@ const Newsletter = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-cosmic-border text-cosmic-text bg-cosmic-card">
-                    {(isExportingPDF ? (specialEventsData || []) : specialEventsDataPage.currentData).map((item, idx) => (
+                    {(isExportingPDF ? (specialEventsData || []) : specialEventsDataPage.currentData).map((item, _idx) => (
                       <tr key={item.id} className="hover:bg-cosmic-bg transition-colors">
                         <td className="py-2.5 px-4">{item.name}</td>
                         <td className="py-2.5 px-4 text-right">${item.nlw.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>

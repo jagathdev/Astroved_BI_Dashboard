@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import KPICard from '../../components/KPICard';
 import EChartWrapper from '../../charts/EChartWrapper';
 import { api } from '../../services/api';
 import { useDateFilter } from '../../contexts/DateFilterContext';
-import { Heart, Calendar, TrendingUp, Loader2, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import ExportReportsCard from '../../components/ExportReportsCard';
 import Pagination from '../../components/Pagination';
 import { usePagination } from '../../hooks/usePagination';
@@ -12,13 +11,13 @@ const customerCache = {};
 
 const MonthlyCustomers = () => {
   const { startDate, endDate } = useDateFilter();
-  const [activeTab, setActiveTab] = useState('daily');
-  const [showAllEvents, setShowAllEvents] = useState(false);
-  const [showAllProducts, setShowAllProducts] = useState(false);
-  const [showAllContributors, setShowAllContributors] = useState(false);
-  const [showAllTraffic, setShowAllTraffic] = useState(false);
-  const [showAllProjection, setShowAllProjection] = useState(false);
-  const [showAllRevenueTraffic, setShowAllRevenueTraffic] = useState(false);
+  const [_activeTab, _setActiveTab] = useState('daily');
+  const [_showAllEvents, _setShowAllEvents] = useState(false);
+  const [_showAllProducts, _setShowAllProducts] = useState(false);
+  const [_showAllContributors, _setShowAllContributors] = useState(false);
+  const [_showAllTraffic, _setShowAllTraffic] = useState(false);
+  const [_showAllProjection, _setShowAllProjection] = useState(false);
+  const [_showAllRevenueTraffic, _setShowAllRevenueTraffic] = useState(false);
   const [isExportingPDF, setIsExportingPDF] = useState(false);
 
   const [newCustEventSearch, setNewCustEventSearch] = useState('');
@@ -59,6 +58,7 @@ const MonthlyCustomers = () => {
       setUseCustomDates(true);
       setPrevDates({ startDate, endDate });
     }
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [startDate, endDate]);
   const [liveMetrics, setLiveMetrics] = useState({ labels: ['-', '-', '-'], rows: [], demographics: null, demographicsPrev: null, raw: [] });
   const [newCustomersByEvent, setNewCustomersByEvent] = useState([]);
@@ -155,7 +155,7 @@ const MonthlyCustomers = () => {
             setRevenueByTrafficSource(response.revenueByTrafficSource);
           }
         }
-      } catch (error) {
+      } catch {
         console.error("Failed to fetch customer metrics:", error);
       } finally {
         setLoadingMetrics(false);

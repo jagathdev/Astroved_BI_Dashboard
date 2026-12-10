@@ -1,8 +1,5 @@
 import Integration from '../models/Integration.js';
-import KPI from '../models/KPI.js';
-import TargetMetric from '../models/TargetMetric.js';
 import { connectMSSQL } from '../config/mssql.js';
-import { getExecutiveDashboardQuery } from '../queries/executive.sql.js';
 import { getDashboardQuery_1, getDashboardQuery_2, getDashboardQuery_3 } from '../queries/dashboardQueries.sql.js';
 
 
@@ -18,14 +15,14 @@ export const getDailySalesDashboard = async (req, res) => {
     }
     let gaData = null;
 
-    const measurementId = process.env.GA_MEASUREMENT_ID || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('measurementId') : gaIntegration.config.measurementId) : '');
+    const _measurementId = process.env.GA_MEASUREMENT_ID || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('measurementId') : gaIntegration.config.measurementId) : '');
     const apiSecret = process.env.GA_API_SECRET || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('apiSecret') : gaIntegration.config.apiSecret) : '');
     const propertyId = process.env.GA_PROPERTY_ID || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('propertyId') : gaIntegration.config.propertyId) : '');
     const accessToken = process.env.GA_ACCESS_TOKEN || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('accessToken') : gaIntegration.config.accessToken) : '');
     const gaConnected = !!(process.env.GA_PROPERTY_ID || (gaIntegration && gaIntegration.connected));
 
     if (propertyId) {
-      try { gaData = await fetchGA4Data(propertyId, apiSecret, accessToken); } catch (gaErr) { }
+      try { gaData = await fetchGA4Data(propertyId, apiSecret, accessToken); } catch { }
     }
 
     let salesKpiData = null;
@@ -315,14 +312,14 @@ export const getMonthlySalesDashboard = async (req, res) => {
     }
     let gaData = null;
 
-    const measurementId = process.env.GA_MEASUREMENT_ID || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('measurementId') : gaIntegration.config.measurementId) : '');
+    const _measurementId = process.env.GA_MEASUREMENT_ID || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('measurementId') : gaIntegration.config.measurementId) : '');
     const apiSecret = process.env.GA_API_SECRET || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('apiSecret') : gaIntegration.config.apiSecret) : '');
     const propertyId = process.env.GA_PROPERTY_ID || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('propertyId') : gaIntegration.config.propertyId) : '');
     const accessToken = process.env.GA_ACCESS_TOKEN || (gaIntegration && gaIntegration.config ? (gaIntegration.config.get ? gaIntegration.config.get('accessToken') : gaIntegration.config.accessToken) : '');
     const gaConnected = !!(process.env.GA_PROPERTY_ID || (gaIntegration && gaIntegration.connected));
 
     if (propertyId) {
-      try { gaData = await fetchGA4Data(propertyId, apiSecret, accessToken); } catch (gaErr) { }
+      try { gaData = await fetchGA4Data(propertyId, apiSecret, accessToken); } catch { }
     }
 
     let salesKpiData = null;
@@ -506,7 +503,7 @@ export const getMonthlySalesDashboard = async (req, res) => {
 };
 
 // In-memory Marketing Campaigns Store with Live API Sync Capability
-let marketingCampaignsStore = {
+let _marketingCampaignsStore = {
   meta: [
     { id: 'm-cmp-1', name: 'Navagraha Puja Festival Retargeting', status: 'ACTIVE', platform: 'Meta Ads', spend: 420000, impressions: 980000, clicks: 44100, conversions: 3780, roas: 5.1, ctr: 4.5, cpc: 9.52, dailyBudget: 15000, creativeType: 'Video Reel' },
     { id: 'm-cmp-2', name: 'AstroVed Mobile App Install - IG Reels', status: 'ACTIVE', platform: 'Meta Ads', spend: 350000, impressions: 820000, clicks: 31160, conversions: 2480, roas: 4.2, ctr: 3.8, cpc: 11.23, dailyBudget: 12000, creativeType: 'Carousel' },
@@ -522,7 +519,7 @@ let marketingCampaignsStore = {
 };
 
 // Helper: Attempt Meta Graph API Fetch
-const fetchMetaGraphApiData = async (adAccountId, accessToken) => {
+const _fetchMetaGraphApiData = async (adAccountId, accessToken) => {
   if (!accessToken || accessToken === 'mock_meta_ads_long_lived_token_xyz') return null;
   try {
     const formattedAccountId = adAccountId.startsWith('act_') ? adAccountId : `act_${adAccountId}`;
@@ -539,7 +536,7 @@ const fetchMetaGraphApiData = async (adAccountId, accessToken) => {
 };
 
 // Helper: Attempt Google Ads REST API Fetch
-const fetchGoogleAdsApiData = async (customerId, developerToken, refreshToken, clientId, clientSecret) => {
+const _fetchGoogleAdsApiData = async (customerId, developerToken, _refreshToken, _clientId, _clientSecret) => {
   if (!developerToken || developerToken.includes('mock') || !customerId) return null;
   try {
     const formattedCustId = customerId.replace(/-/g, '');

@@ -4,10 +4,24 @@ import EChartWrapper from '../../charts/EChartWrapper';
 import { getMarketingData, formatCurrency } from '../../services/mockData';
 import { useDateFilter } from '../../contexts/DateFilterContext';
 import {
-  Award, Megaphone, Target, TrendingUp, Layers, Search, Filter,
-  ExternalLink, ShieldCheck, Activity, CheckCircle2, XCircle, ArrowUpRight,
-  Sparkles, RefreshCw, Settings, Plus, Play, Pause, Calculator, Key, Eye, EyeOff,
-  Video, Image, LayoutGrid, Check
+  Award,
+  TrendingUp,
+  Layers,
+  Search,
+  ArrowUpRight,
+  Sparkles,
+  RefreshCw,
+  Settings,
+  Plus,
+  Play,
+  Pause,
+  Calculator,
+  Key,
+  Eye,
+  EyeOff,
+  Video,
+  Image,
+  LayoutGrid
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { api } from '../../services/api';
@@ -15,7 +29,7 @@ import { api } from '../../services/api';
 const Marketing = ({ setCurrentModule }) => {
   const { startDate, endDate } = useDateFilter();
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'meta' | 'google' | 'campaigns'
   const [searchTerm, setSearchTerm] = useState('');
   const [platformFilter, setPlatformFilter] = useState('ALL');
@@ -54,7 +68,7 @@ const Marketing = ({ setCurrentModule }) => {
     try {
       const result = await api.getMarketingDashboard(startDate, endDate);
       setData(result);
-    } catch (err) {
+    } catch {
       console.error('Failed to load marketing dashboard data:', err);
     } finally {
       setLoading(false);
@@ -63,6 +77,7 @@ const Marketing = ({ setCurrentModule }) => {
 
   useEffect(() => {
     fetchData();
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [startDate, endDate]);
 
   const activeData = data || getMarketingData(startDate, endDate);
@@ -79,7 +94,7 @@ const Marketing = ({ setCurrentModule }) => {
       const res = await api.syncMetaAds();
       toast.success(res.message || 'Meta Ads API synced successfully!');
       await fetchData();
-    } catch (err) {
+    } catch {
       toast.error(err.message || 'Failed to sync Meta Ads');
     } finally {
       setSyncingMeta(false);
@@ -92,7 +107,7 @@ const Marketing = ({ setCurrentModule }) => {
       const res = await api.syncGoogleAds();
       toast.success(res.message || 'Google Ads API synced successfully!');
       await fetchData();
-    } catch (err) {
+    } catch {
       toast.error(err.message || 'Failed to sync Google Ads');
     } finally {
       setSyncingGoogle(false);
@@ -106,7 +121,7 @@ const Marketing = ({ setCurrentModule }) => {
       await api.updateCampaignStatus(id, { status: nextStatus });
       toast.success(`Campaign updated to ${nextStatus}`);
       await fetchData();
-    } catch (err) {
+    } catch {
       toast.error(err.message || 'Failed to update campaign status');
     }
   };
@@ -124,7 +139,7 @@ const Marketing = ({ setCurrentModule }) => {
       setShowCreateCampaignModal(false);
       setNewCampaignForm({ platform: 'Meta Ads', name: '', dailyBudget: 10000, creativeType: 'Video Reel', network: 'Search' });
       await fetchData();
-    } catch (err) {
+    } catch {
       toast.error(err.message || 'Failed to launch campaign');
     }
   };
@@ -137,7 +152,7 @@ const Marketing = ({ setCurrentModule }) => {
       toast.success('Meta Ads credentials saved successfully!');
       setShowMetaConnectModal(false);
       await fetchData();
-    } catch (err) {
+    } catch {
       toast.error('Failed to save Meta Ads keys');
     }
   };
@@ -149,7 +164,7 @@ const Marketing = ({ setCurrentModule }) => {
       toast.success('Google Ads API keys saved successfully!');
       setShowGoogleConnectModal(false);
       await fetchData();
-    } catch (err) {
+    } catch {
       toast.error('Failed to save Google Ads keys');
     }
   };

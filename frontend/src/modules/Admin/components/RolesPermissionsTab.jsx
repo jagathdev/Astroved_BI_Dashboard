@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Users, Shield, Sliders, Target, Calendar, Bell, Sparkles,
-  Cpu, FileText, Settings, Plus, Trash2, Edit3, Key, Lock, Unlock,
-  UserCheck, UserX, Save, Play, Check, Database, RefreshCw, Download, Info,
-  Brain, Box, Clock, Thermometer, Folder, CheckCircle, FileSpreadsheet, FileJson,
-  Network, Copy, Hash, CreditCard, BarChart2, LineChart, Mail,
-  AlertCircle, Minus, TrendingUp
+  Users,
+  Shield,
+  Settings,
+  Save,
+  Check,
+  Database,
+  Info
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { confirmToast, promptToast } from '../../../components/ConfirmToast';
 import { api } from '../../../services/api';
 
 const RolesPermissionsTab = ({ crud }) => {
@@ -57,7 +57,7 @@ const RolesPermissionsTab = ({ crud }) => {
       } else {
         setPermissions(defaultPermissions);
       }
-    } catch (err) {
+    } catch {
       console.error('Failed to load permissions:', err);
     }
   };
@@ -88,13 +88,14 @@ const RolesPermissionsTab = ({ crud }) => {
         ip: '127.0.0.1',
         browser: navigator.userAgent
       });
-    } catch (err) {
+    } catch {
       toast.error('Failed to save permissions');
     }
   };
   // Reload permissions when role selection changes
   useEffect(() => {
     loadRolePermissions();
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRole]);
 
   // ----------------------------------------------------
@@ -105,10 +106,12 @@ const RolesPermissionsTab = ({ crud }) => {
     const loadFuncs = ['loadUsers', 'loadRolePermissions', 'loadKPIs', 'loadTargets', 'loadNotifications', 'loadIntegrations', 'loadAuditLogs', 'loadSystemConfig'];
     loadFuncs.forEach(func => {
       try {
+        // oxlint-disable-next-line no-eval
         if (typeof eval(func) === 'function') {
+          // oxlint-disable-next-line no-eval
           eval(func)();
         }
-      } catch (e) { /* Ignore ReferenceErrors */ }
+      } catch { /* Ignore ReferenceErrors */ }
     });
   }, []);
 

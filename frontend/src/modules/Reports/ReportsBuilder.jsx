@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, Calendar, Mail, CheckCircle2, Loader2, File, Trash2, Send, Clock, ShieldAlert } from 'lucide-react';
+import { Calendar, Mail, Trash2, Send, Clock } from 'lucide-react';
 import { api } from '../../services/api';
 import { toast } from 'react-hot-toast';
 import MultiSelectDropdown from '../../components/MultiSelectDropdown';
@@ -13,11 +13,11 @@ const DASHBOARD_OPTIONS = [
 ]
 
 const ReportsBuilder = () => {
-  const [reportType, setReportType] = useState('daily');
-  const [exportData, setExportData] = useState('audit');
-  const [exportFormat, setExportFormat] = useState('csv');
-  const [isExporting, setIsExporting] = useState(false);
-  const [exportStatus, setExportStatus] = useState('');
+  const [reportType, _setReportType] = useState('daily');
+  const [exportData, _setExportData] = useState('audit');
+  const [exportFormat, _setExportFormat] = useState('csv');
+  const [_isExporting, setIsExporting] = useState(false);
+  const [_exportStatus, setExportStatus] = useState('');
 
   // Scheduler state
   const [scheduleName, setScheduleName] = useState('');
@@ -41,7 +41,7 @@ const ReportsBuilder = () => {
     try {
       const data = await api.getSchedules();
       setSchedules(data);
-    } catch (err) {
+    } catch {
       console.error('Failed to load schedules:', err);
     }
   };
@@ -50,7 +50,7 @@ const ReportsBuilder = () => {
     loadSchedules();
   }, []);
 
-  const handleExport = () => {
+  const _handleExport = () => {
     const userPermissions = JSON.parse(localStorage.getItem('astroved_permissions') || '{}');
     if (userPermissions && userPermissions.data) {
       if (userPermissions.data.export === false) {
@@ -94,7 +94,7 @@ const ReportsBuilder = () => {
             ip: '127.0.0.1',
             browser: navigator.userAgent
           });
-        } catch (err) {
+        } catch {
           toast.error('Export failed');
         }
       }, 1000);
@@ -116,7 +116,7 @@ const ReportsBuilder = () => {
     try {
       const user = JSON.parse(localStorage.getItem('astroved_user') || '{}');
       const senderEmail = user.email || 'no-reply@astroved.com';
-      const recipientsString = recipientEmails.join(', ');
+      const _recipientsString = recipientEmails.join(', ');
 
       const newSch = {
         name: scheduleName,
@@ -152,7 +152,7 @@ const ReportsBuilder = () => {
       setScheduleTime('');
       setSelectedDashboards([]);
       setScheduleFormat(['PDF']);
-    } catch (err) {
+    } catch {
       toast.error('Failed to register schedule: ' + err.message);
     }
   };
@@ -210,7 +210,7 @@ const ReportsBuilder = () => {
       setHtmlRecipientEmails([]);
       setHtmlEmailInput('');
       setHtmlScheduleTime('');
-    } catch (err) {
+    } catch {
       toast.error('Failed to register HTML schedule: ' + err.message);
     }
   };
@@ -260,7 +260,7 @@ const ReportsBuilder = () => {
                   ip: '127.0.0.1',
                   browser: navigator.userAgent
                 });
-              } catch (error) {
+              } catch {
                 console.error('Failed to delete schedule:', error);
                 toast.error('Failed to delete schedule');
               }
@@ -303,7 +303,7 @@ const ReportsBuilder = () => {
       });
       toast.dismiss(loadingToast);
       toast.success(`Successfully dispatched report to: ${sch.recipients}`);
-    } catch (err) {
+    } catch {
       toast.dismiss(loadingToast);
       toast.error(`Dispatch failed: ${err.message}`);
     }

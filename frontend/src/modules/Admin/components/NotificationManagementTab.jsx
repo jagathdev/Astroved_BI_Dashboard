@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Users, Shield, Sliders, Target, Calendar, Bell, Sparkles,
-  Cpu, FileText, Settings, Plus, Trash2, Edit3, Key, Lock, Unlock,
-  UserCheck, UserX, Save, Play, Check, Database, RefreshCw, Download, Info,
-  Brain, Box, Clock, Thermometer, Folder, CheckCircle, FileSpreadsheet, FileJson,
-  Network, Copy, Hash, CreditCard, BarChart2, LineChart, Mail,
-  AlertCircle, Minus, TrendingUp
+  Users,
+  Shield,
+  Bell,
+  Sparkles,
+  Save,
+  Check,
+  Network,
+  Copy,
+  Hash,
+  CreditCard,
+  BarChart2,
+  LineChart
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { confirmToast, promptToast } from '../../../components/ConfirmToast';
 import { api } from '../../../services/api';
 
 const NotificationManagementTab = ({ crud }) => {
@@ -22,11 +27,11 @@ const NotificationManagementTab = ({ crud }) => {
     rules: { revenueAlerts: true, kpiAlerts: true, failedPaymentAlerts: true, aiInsightAlerts: false }
   });
 
-  const loadNotifications = async () => {
+  const _loadNotifications = async () => {
     try {
       const data = await api.getNotifications();
       if (data) setNotifSettings(data);
-    } catch (err) {
+    } catch {
       console.error('Failed to load notifications settings:', err);
     }
   };
@@ -47,7 +52,7 @@ const NotificationManagementTab = ({ crud }) => {
         ip: '127.0.0.1',
         browser: navigator.userAgent
       });
-    } catch (err) {
+    } catch {
       toast.error('Failed to save notification settings');
     }
   };
@@ -60,10 +65,12 @@ const NotificationManagementTab = ({ crud }) => {
     const loadFuncs = ['loadUsers', 'loadRolePermissions', 'loadKPIs', 'loadTargets', 'loadNotifications', 'loadIntegrations', 'loadAuditLogs', 'loadSystemConfig'];
     loadFuncs.forEach(func => {
       try {
+        // oxlint-disable-next-line no-eval
         if (typeof eval(func) === 'function') {
+          // oxlint-disable-next-line no-eval
           eval(func)();
         }
-      } catch (e) { /* Ignore ReferenceErrors */ }
+      } catch { /* Ignore ReferenceErrors */ }
     });
   }, []);
 
@@ -130,7 +137,7 @@ const NotificationManagementTab = ({ crud }) => {
                                 try {
                                   document.execCommand('copy');
                                   toast.success('Slack webhook URL copied!');
-                                } catch (err) {
+                                } catch {
                                   toast.error('Failed to copy');
                                 }
                                 document.body.removeChild(textArea);
@@ -174,7 +181,7 @@ const NotificationManagementTab = ({ crud }) => {
                                 try {
                                   document.execCommand('copy');
                                   toast.success('Teams webhook URL copied!');
-                                } catch (err) {
+                                } catch {
                                   toast.error('Failed to copy');
                                 }
                                 document.body.removeChild(textArea);

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import EChartWrapper from '../../charts/EChartWrapper';
-import { DollarSign, ShoppingBag, TrendingDown, AlertCircle, Lock, Search } from 'lucide-react';
+import { DollarSign, ShoppingBag, TrendingDown, Search } from 'lucide-react';
 import ExportReportsCard from '../../components/ExportReportsCard';
 import Pagination from '../../components/Pagination';
 import { usePagination } from '../../hooks/usePagination';
@@ -9,10 +9,10 @@ const DailySales = ({ eventSalesChartPage,
   data,
   showRevenue,
   categoryOption,
-  countryOption,
-  currencyGrowthOption,
-  showAllQuarterSpecials,
-  setShowAllQuarterSpecials,
+  _countryOption,
+  _currencyGrowthOption,
+  _showAllQuarterSpecials,
+  _setShowAllQuarterSpecials,
   dailyDate
 }) => {
   const todayRevenueCards = data?.salesKpiData?.todayRevenueCards || [];
@@ -20,7 +20,7 @@ const DailySales = ({ eventSalesChartPage,
     eventSales = [],
     revenueSource = [],
     currencies = [],
-    quarterSpecials = [],
+    _quarterSpecials = [],
     bestSellers = [],
     lowPerformers = [],
     specialsStoreItems = []
@@ -186,7 +186,7 @@ const DailySales = ({ eventSalesChartPage,
             </h4>
             {showRevenue ? (
               <div className="space-y-4">
-                {(currencies || []).map((curr, idx) => {
+                {(currencies || []).map((curr, _idx) => {
                   const colors = {
                     'INR Share': 'bg-[#f97316]',
                     'USD Share': 'bg-[#16a34a]',

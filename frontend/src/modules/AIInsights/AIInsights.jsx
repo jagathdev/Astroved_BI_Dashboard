@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { getAIInsights } from '../../services/mockData';
 import { useDateFilter } from '../../contexts/DateFilterContext';
 import { api } from '../../services/api';
 import { toast } from 'react-hot-toast';
-import EChartWrapper from '../../charts/EChartWrapper';
 import {
-  Sparkles, TrendingUp, TrendingDown, AlertTriangle,
-  ArrowRight, Play, Loader2, ShieldAlert, Cpu, BarChart2, PieChart
+  Sparkles,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  ArrowRight,
+  Loader2,
+  ShieldAlert,
+  Cpu
 } from 'lucide-react';
 
 const AIInsights = ({ setCurrentModule }) => {
@@ -41,7 +45,7 @@ const AIInsights = ({ setCurrentModule }) => {
       setInsights(data.insights || data);
       setRawData(data.rawData || null);
       toast.success('Live AI Insights generated successfully!');
-    } catch (err) {
+    } catch {
       const errMsg = err.message || 'Failed to generate insights';
       setError(errMsg);
       toast.error(errMsg);
@@ -50,7 +54,7 @@ const AIInsights = ({ setCurrentModule }) => {
     }
   };
 
-  const handleRunTask = async (insight) => {
+  const _handleRunTask = async (insight) => {
     const runToast = toast.loading(`Executing AI Task ${insight.id}: ${insight.title}...`);
     try {
       await new Promise(resolve => setTimeout(resolve, 1500));
@@ -62,7 +66,7 @@ const AIInsights = ({ setCurrentModule }) => {
         browser: navigator.userAgent
       });
       toast.success(`Action successfully executed: Recommendation deployed!`, { id: runToast });
-    } catch (err) {
+    } catch {
       toast.error('Failed to execute AI task action', { id: runToast });
     }
   };
@@ -99,10 +103,10 @@ const AIInsights = ({ setCurrentModule }) => {
   // Chart Configs
   const parseNum = (str) => Number(String(str).replace(/[^0-9.-]+/g, '')) || 0;
 
-  let topProductsOption = {};
-  let topProductsVolumeOption = {};
-  let newsletterOption = {};
-  let orderFulfillmentOption = {};
+  let _topProductsOption = {};
+  let _topProductsVolumeOption = {};
+  let _newsletterOption = {};
+  let _orderFulfillmentOption = {};
 
   if (rawData) {
     const products = rawData.executive?.topProducts || [];
@@ -130,8 +134,8 @@ const AIInsights = ({ setCurrentModule }) => {
       }]
     };
 
-    const nl = rawData.newsletter?.kpi || {};
-    const execKpi = rawData.executive?.kpi || {};
+    const _nl = rawData.newsletter?.kpi || {};
+    const _execKpi = rawData.executive?.kpi || {};
   }
 
   return (

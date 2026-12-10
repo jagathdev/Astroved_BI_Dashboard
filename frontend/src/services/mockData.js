@@ -1,5 +1,5 @@
 // Deterministic helper to generate stable values based on input dates
-const getSeedForDates = (start, end) => {
+const _getSeedForDates = (start, end) => {
   const s = String(start) + String(end);
   let hash = 0;
   for (let i = 0; i < s.length; i++) {
@@ -9,7 +9,7 @@ const getSeedForDates = (start, end) => {
   return Math.abs(hash);
 };
 
-const getSeededRandom = (seed) => {
+const _getSeededRandom = (seed) => {
   const x = Math.sin(seed++) * 10000;
   return x - Math.floor(x);
 };
@@ -30,7 +30,7 @@ export const formatCurrency = (val, currency = 'USD') => {
 };
 
 
-export const getExecutiveData = (startDate, endDate, compareEnabled, getCompareDates) => {
+export const getExecutiveData = (_startDate, _endDate, _compareEnabled, _getCompareDates) => {
   // Static-like realistic values as seen in the mockup, but slightly dynamic if needed
   return {
     kpi: {
@@ -105,7 +105,7 @@ export const getExecutiveData = (startDate, endDate, compareEnabled, getCompareD
   };
 };
 
-export const getSalesData = (startDate, endDate) => {
+export const getSalesData = (_startDate, _endDate) => {
   return {
     salesKpiData: {
       dailyRevenue: { current: 0, compChange: 0 },
@@ -130,7 +130,7 @@ export const getSalesData = (startDate, endDate) => {
   };
 };
 
-export const getMarketingData = (startDate, endDate) => {
+export const getMarketingData = (_startDate, _endDate) => {
   return {
     trafficSplit: [
       { name: 'Organic Search', value: 125430 },
@@ -213,7 +213,7 @@ export const getMarketingData = (startDate, endDate) => {
 };
 
 
-export const getSEOData = (startDate, endDate) => {
+export const getSEOData = (_startDate, _endDate) => {
   return {
     kpis: {
       clicks: 185000,
@@ -237,7 +237,7 @@ export const getSEOData = (startDate, endDate) => {
   };
 };
 
-export const getCustomerData = (startDate, endDate) => {
+export const getCustomerData = (_startDate, _endDate) => {
   return {
     users: [
       { name: 'New Users', value: 28000 },
@@ -255,7 +255,7 @@ export const getCustomerData = (startDate, endDate) => {
   };
 };
 
-export const getFunnelData = (startDate, endDate) => {
+export const getFunnelData = (_startDate, _endDate) => {
   return [
     { step: 'Visitor', count: 350000, pctOfPrev: 100, pctOfTotal: 100 },
     { step: 'Registration', count: 147000, pctOfPrev: 42, pctOfTotal: 42 },
@@ -267,7 +267,7 @@ export const getFunnelData = (startDate, endDate) => {
   ];
 };
 
-export const getOperationsData = (startDate, endDate) => {
+export const getOperationsData = (_startDate, _endDate) => {
   return {
     paymentSuccess: '94.2',
     paymentFailureReasons: [
@@ -315,7 +315,7 @@ export const getOperationsData = (startDate, endDate) => {
   };
 };
 
-export const getAIInsights = (startDate, endDate) => {
+export const getAIInsights = (_startDate, _endDate) => {
   return [
     {
       id: 'AI-001',

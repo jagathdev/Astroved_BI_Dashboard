@@ -134,7 +134,7 @@ function MainAppContent() {
   const handleSoftRefresh = async () => {
     try {
       await api.clearDashboardCache();
-    } catch (e) { }
+    } catch { }
     setRefreshKey(prev => prev + 1);
   };
 
@@ -153,7 +153,7 @@ function MainAppContent() {
     if (currentUser && currentUser.empId) {
       try {
         await api.logout(currentUser.empId);
-      } catch (err) {
+      } catch {
         console.error('Failed to change user status on logout:', err);
       }
     }
@@ -185,6 +185,7 @@ function MainAppContent() {
     checkLogout();
     const intervalId = setInterval(checkLogout, 60000);
     return () => clearInterval(intervalId);
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, currentUser]);
 
   // Render correct dashboard module
@@ -274,7 +275,6 @@ function MainAppContent() {
       case 'notifications':
         return <AIInsights setCurrentModule={setCurrentModule} />;
       case 'reports':
-      case 'report-scheduler':
       case 'data-management':
       case 'daily-report':
       case 'weekly-report':

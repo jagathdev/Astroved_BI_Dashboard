@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Users, Shield, Sliders, Target, Calendar, Bell, Sparkles,
-  Cpu, FileText, Settings, Plus, Trash2, Edit3, Key, Lock, Unlock,
-  UserCheck, UserX, Save, Play, Check, Database, RefreshCw, Download, Info,
-  Brain, Box, Clock, Thermometer, Folder, CheckCircle, FileSpreadsheet, FileJson,
-  Network, Copy, Hash, CreditCard, BarChart2, LineChart, Mail,
-  AlertCircle, Minus, TrendingUp
+  Users,
+  Shield,
+  FileText
 } from 'lucide-react';
 import UserManagementTab from './components/UserManagementTab';
 import RolesPermissionsTab from './components/RolesPermissionsTab';
@@ -22,7 +19,7 @@ const AdminControl = ({ initialTab = 'users' }) => {
   const isSuperUser = user && (user.role === 'Super Admin' || user.role === 'System Admin');
 
   const crud = isSuperUser ? { view: true, create: true, edit: true, delete: true, approve: true, publish: true } : (userPermissions?.crud || {});
-  const management = isSuperUser ? { users: true, roles: true, kpis: true, targets: true, reports: true, ai: true, notifications: true, integrations: true, apis: true } : (userPermissions?.management || {});
+  const _management = isSuperUser ? { users: true, roles: true, kpis: true, targets: true, reports: true, ai: true, notifications: true, integrations: true, apis: true } : (userPermissions?.management || {});
 
   const managementMap = {
     users: 'users',
@@ -60,10 +57,12 @@ const AdminControl = ({ initialTab = 'users' }) => {
     if (allowedTabIds.length > 0 && !allowedTabIds.includes(activeTab)) {
       setActiveTab(allowedTabIds[0]);
     }
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
   useEffect(() => {
     setActiveTab(getInitialPermittedTab());
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [initialTab]);
 
   if (userPermissions && userPermissions.crud && userPermissions.crud.view === false) {

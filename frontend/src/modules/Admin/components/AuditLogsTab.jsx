@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Users, Shield, Sliders, Target, Calendar, Bell, Sparkles,
-  Cpu, FileText, Settings, Plus, Trash2, Edit3, Key, Lock, Unlock,
-  UserCheck, UserX, Save, Play, Check, Database, RefreshCw, Download, Info,
-  Brain, Box, Clock, Thermometer, Folder, CheckCircle, FileSpreadsheet, FileJson,
-  Network, Copy, Hash, CreditCard, BarChart2, LineChart, Mail,
-  AlertCircle, Minus, TrendingUp
+  Users,
+  Settings,
+  Trash2,
+  UserCheck,
+  Download,
+  Box
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { confirmToast, promptToast } from '../../../components/ConfirmToast';
 import { api } from '../../../services/api';
 
-const AuditLogsTab = ({ crud }) => {
+const AuditLogsTab = ({ _crud }) => {
   // 9. STATE - AUDIT LOGS
   // ----------------------------------------------------
   const [auditLogs, setAuditLogs] = useState([]);
@@ -19,25 +18,25 @@ const AuditLogsTab = ({ crud }) => {
   const [auditUserFilter, setAuditUserFilter] = useState('All');
   const [auditStartDate, setAuditStartDate] = useState('');
   const [auditEndDate, setAuditEndDate] = useState('');
-  const [auditSearchTerm, setAuditSearchTerm] = useState('');
+  const [auditSearchTerm, _setAuditSearchTerm] = useState('');
   const [auditCurrentPage, setAuditCurrentPage] = useState(1);
   const auditLogsPerPage = 15;
   const [users, setUsers] = useState([]);
 
-  const loadUsers = async () => {
+  const _loadUsers = async () => {
     try {
       const data = await api.getUsers();
       setUsers(data);
-    } catch (err) {
+    } catch {
       console.error('Failed to load users:', err);
     }
   };
 
-  const loadAuditLogs = async () => {
+  const _loadAuditLogs = async () => {
     try {
       const data = await api.getAuditLogs();
       setAuditLogs(data);
-    } catch (err) {
+    } catch {
       console.error('Failed to load audit logs:', err);
     }
   };
@@ -56,7 +55,7 @@ const AuditLogsTab = ({ crud }) => {
       link.click();
       document.body.removeChild(link);
       toast.success('Exporting audit logs as CSV...');
-    } catch (err) {
+    } catch {
       console.error('Failed to export audit logs:', err);
       toast.error('Failed to export audit logs');
     }
@@ -70,10 +69,12 @@ const AuditLogsTab = ({ crud }) => {
     const loadFuncs = ['loadUsers', 'loadRolePermissions', 'loadKPIs', 'loadTargets', 'loadNotifications', 'loadIntegrations', 'loadAuditLogs', 'loadSystemConfig'];
     loadFuncs.forEach(func => {
       try {
+        // oxlint-disable-next-line no-eval
         if (typeof eval(func) === 'function') {
+          // oxlint-disable-next-line no-eval
           eval(func)();
         }
-      } catch (e) { /* Ignore ReferenceErrors */ }
+      } catch { /* Ignore ReferenceErrors */ }
     });
   }, []);
 

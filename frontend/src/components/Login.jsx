@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, ShieldCheck, BarChart2, PieChart, Activity } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { api } from '../services/api';
 
 const Login = ({ onLogin }) => {
@@ -19,7 +19,7 @@ const Login = ({ onLogin }) => {
       const response = await api.login(email, password);
       setIsLoading(false);
       onLogin(response.user, response.permissions, response.token);
-    } catch (err) {
+    } catch {
       setIsLoading(false);
       setError(err.message || 'Invalid email or password.');
     }

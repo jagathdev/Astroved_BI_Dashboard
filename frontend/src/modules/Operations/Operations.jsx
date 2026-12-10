@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDateFilter } from '../../contexts/DateFilterContext';
-import { Calendar, FileText, FileSpreadsheet, Download, Loader2, RefreshCw, Search } from 'lucide-react';
+import { Calendar, FileText, FileSpreadsheet, Download, Search } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { api } from '../../services/api';
 import Pagination from '../../components/Pagination';
@@ -56,7 +56,7 @@ const Operations = () => {
         if (active) {
           setData(result);
         }
-      } catch (err) {
+      } catch {
         console.error('Failed to load operational dashboard data:', err);
       } finally {
         if (active) {
@@ -132,7 +132,7 @@ const Operations = () => {
         URL.revokeObjectURL(url);
       }, 500);
       toast.success(`${exportPeriod} CSV report downloaded successfully!`);
-    } catch (err) {
+    } catch {
       console.error("CSV Export Error:", err);
       toast.error("Failed to export CSV report: " + err.message);
     }
@@ -190,7 +190,7 @@ const Operations = () => {
 
       XLSX.writeFile(wb, getExportFileName('xlsx'));
       toast.success(`${exportPeriod} Excel report (.xlsx) downloaded successfully!`);
-    } catch (err) {
+    } catch {
       console.error("Excel Export Error:", err);
       toast.error("Failed to export Excel report: " + err.message);
     }
@@ -224,7 +224,7 @@ const Operations = () => {
 
       pdf.save(getExportFileName('pdf'));
       toast.success(`${exportPeriod} PDF report downloaded!`, { id: "pdf-export" });
-    } catch (err) {
+    } catch {
       console.error("PDF Export Error:", err);
       toast.error("Failed to export PDF report: " + err.message, { id: "pdf-export" });
     } finally {

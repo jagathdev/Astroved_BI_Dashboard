@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import cron from 'node-cron';
 import NotificationSetting from '../models/NotificationSetting.js';
-import { connectMSSQL } from '../config/mssql.js';
+import TargetMetric from '../models/TargetMetric.js';
+import KPI from '../models/KPI.js';
 
 // -------------------------------------------------------------------------
 // SLACK & ALERTS SCHEDULER
@@ -74,7 +75,7 @@ export const evaluateAndDispatchAlerts = async (isManualTest = false) => {
     // 2. KPI Alert
     if (settings.rules?.kpiAlerts || isManualTest) {
       // Example: Newsletter Open Rate drops below 30%
-      const nlpKPI = await KPI.findOne({ name: 'Newsletter Open Rate' });
+      const _nlpKPI = await KPI.findOne({ name: 'Newsletter Open Rate' });
 
       const simulatedPrevOpenRate = 42;
       const simulatedCurrentOpenRate = 28;

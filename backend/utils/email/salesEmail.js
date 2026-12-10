@@ -49,17 +49,17 @@ export const sendSalesDataEmail = async ({
         <h3 style="color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 30px;">2. Monthly Sales Insight</h3>
         ${monthlyTotalSales ? renderTotalSales(monthlyTotalSales) : ''}
 
-        ${dailySalesByEvent ? generateTableHtml('Total Sales By Event Name (Daily)', ['Event Name', 'Qty', 'Revenue ($)'], dailySalesByEvent.map((item, index) => [item.eventName, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
+        ${dailySalesByEvent ? generateTableHtml('Total Sales By Event Name (Daily)', ['Event Name', 'Qty', 'Revenue ($)'], dailySalesByEvent.map((item, _index) => [item.eventName, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
 
-        ${monthlySalesByEvent ? generateTableHtml('Total Sales By Event Name (Monthly)', ['Event Name', 'Qty', 'Revenue ($)'], monthlySalesByEvent.map((item, index) => [item.eventName, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
+        ${monthlySalesByEvent ? generateTableHtml('Total Sales By Event Name (Monthly)', ['Event Name', 'Qty', 'Revenue ($)'], monthlySalesByEvent.map((item, _index) => [item.eventName, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
 
-        ${dailyRevenueSource ? generateTableHtml('Revenue Source as per Event (Daily)', ['Event Name', 'Product Name', 'Source', 'Revenue ($)'], dailyRevenueSource.map((item, index) => [item.eventName, item.productName, item.source, item.revenue])) : ''}
+        ${dailyRevenueSource ? generateTableHtml('Revenue Source as per Event (Daily)', ['Event Name', 'Product Name', 'Source', 'Revenue ($)'], dailyRevenueSource.map((item, _index) => [item.eventName, item.productName, item.source, item.revenue])) : ''}
 
-        ${monthlyRevenueSource ? generateTableHtml('Revenue Source as per Event (Monthly)', ['Event Name', 'Product Name', 'Source', 'Revenue ($)'], monthlyRevenueSource.map((item, index) => [item.eventName, item.productName, item.source, item.revenue])) : ''}
+        ${monthlyRevenueSource ? generateTableHtml('Revenue Source as per Event (Monthly)', ['Event Name', 'Product Name', 'Source', 'Revenue ($)'], monthlyRevenueSource.map((item, _index) => [item.eventName, item.productName, item.source, item.revenue])) : ''}
 
-        ${dailySpecialsStoreItems ? generateTableHtml('Revenue as per Specials Store Items (Daily)', ['Store Item Name', 'Qty', 'Revenue ($)'], dailySpecialsStoreItems.map((item, index) => [item.name, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
+        ${dailySpecialsStoreItems ? generateTableHtml('Revenue as per Specials Store Items (Daily)', ['Store Item Name', 'Qty', 'Revenue ($)'], dailySpecialsStoreItems.map((item, _index) => [item.name, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
 
-        ${monthlySpecialsStoreItems ? generateTableHtml('Revenue as per Specials Store Items (Monthly)', ['Store Item Name', 'Qty', 'Revenue ($)'], monthlySpecialsStoreItems.map((item, index) => [item.name, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
+        ${monthlySpecialsStoreItems ? generateTableHtml('Revenue as per Specials Store Items (Monthly)', ['Store Item Name', 'Qty', 'Revenue ($)'], monthlySpecialsStoreItems.map((item, _index) => [item.name, item.qty, item.revenue]), ['60%', '15%', '25%']) : ''}
 
         ${dailyBestSelling ? generateTableHtml('Best Selling Products (Daily)', ['Product Name', 'Category', 'Units Sold', 'TotalRevenue ($)'], dailyBestSelling.map(item => [item.name, item.category, item.sales || item.orders || 0, `<span style="color: #16a34a; font-weight: bold;">${item.revenue}</span>`]), ['40%', '23%', '15%', '22%']) : ''}
 

@@ -27,7 +27,7 @@ export const generateDashboardScreenshot = async (module = 'sales-export') => {
     // Wait for the specific element to be rendered, but don't fail if it doesn't exist
     try {
       await page.waitForSelector('#report-ready', { timeout: 15000 });
-    } catch (e) {
+    } catch {
       console.warn("Element #report-ready not found, proceeding with screenshot anyway.");
     }
 

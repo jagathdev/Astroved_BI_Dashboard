@@ -1,15 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import toast from 'react-hot-toast';
-import { Bell, Moon, Sun, Calendar, Menu, LogOut, X, TrendingUp, ChevronDown, BarChart3, Maximize, RefreshCw } from 'lucide-react';
+import { Bell, Moon, Sun, Calendar, Menu, LogOut, X, ChevronDown, Maximize } from 'lucide-react';
 import { useDateFilter } from '../contexts/DateFilterContext';
 import { useTheme } from '../contexts/ThemeContext';
 
-const Header = ({ title, currentModule, onToggleMobileMenu, onNavigate, onLogout, user, onToggleFullScreen, onRefresh }) => {
+const Header = ({ title, currentModule, onToggleMobileMenu, _onNavigate, onLogout, user, onToggleFullScreen, _onRefresh }) => {
   const { startDate, endDate, selectPreset, datePreset, setStartDate, setEndDate, isCalendarHidden, dailyDate, setDailyDate } = useDateFilter();
   const { theme, toggleTheme } = useTheme();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [dateMenuOpen, setDateMenuOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [_notificationsOpen, setNotificationsOpen] = useState(false);
   const [fullActivityOpen, setFullActivityOpen] = useState(false);
 
   const dateMenuRef = useRef(null);
@@ -178,7 +177,7 @@ const Header = ({ title, currentModule, onToggleMobileMenu, onNavigate, onLogout
     "July", "August", "September", "October", "November", "December"
   ];
 
-  const renderCalendar = (isStartCalendar) => {
+  const _renderCalendar = (isStartCalendar) => {
     const month = isStartCalendar ? startMonth : endMonth;
     const year = isStartCalendar ? startYear : endYear;
     const setMonth = isStartCalendar ? setStartMonth : setEndMonth;

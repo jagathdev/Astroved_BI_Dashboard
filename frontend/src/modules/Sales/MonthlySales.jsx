@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Chart } from "react-google-charts";
 import EChartWrapper from '../../charts/EChartWrapper';
-import { DollarSign, ShoppingBag, TrendingDown, AlertCircle, Search } from 'lucide-react';
+import { DollarSign, ShoppingBag, TrendingDown, Search } from 'lucide-react';
 import ExportReportsCard from '../../components/ExportReportsCard';
 import Pagination from '../../components/Pagination';
 import { usePagination } from '../../hooks/usePagination';
@@ -14,8 +14,8 @@ const MonthlySales = ({ eventSalesChartPage,
   categoryOption,
   countryOption,
   currencyGrowthOption,
-  showAllQuarterSpecials,
-  setShowAllQuarterSpecials,
+  _showAllQuarterSpecials,
+  _setShowAllQuarterSpecials,
   startDate,
   endDate,
   activePeriod
@@ -48,9 +48,9 @@ const MonthlySales = ({ eventSalesChartPage,
     item.name?.toLowerCase().includes(totalSalesSearch.toLowerCase())
   );
   const evtSalesPage = usePagination(filteredEventSales, 10);
-  const prodSalesPage = usePagination(productSales, 10);
-  const stateSalesPage = usePagination(stateWiseSales, 10);
-  const specPkgSalesPage = usePagination(specialPackageSales, 10);
+  const _prodSalesPage = usePagination(productSales, 10);
+  const _stateSalesPage = usePagination(stateWiseSales, 10);
+  const _specPkgSalesPage = usePagination(specialPackageSales, 10);
 
 
   const formatHeaderDate = (start, end) => {
@@ -66,10 +66,10 @@ const MonthlySales = ({ eventSalesChartPage,
   };
   const dateStr = formatHeaderDate(startDate, endDate);
   const {
-    eventSales,
-    revenueSource,
+    _eventSales,
+    _revenueSource,
     currencies,
-    quarterSpecials,
+    _quarterSpecials,
     bestSellers,
     lowPerformers,
     specialsStoreItems
@@ -220,7 +220,7 @@ const MonthlySales = ({ eventSalesChartPage,
             </h4>
             {showRevenue ? (
               <div className="space-y-4">
-                {(currencies || []).map((curr, idx) => {
+                {(currencies || []).map((curr, _idx) => {
                   const colors = {
                     'INR Share': 'bg-[#f97316]',
                     'USD Share': 'bg-[#16a34a]',

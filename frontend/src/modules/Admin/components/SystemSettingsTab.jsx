@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Users, Shield, Sliders, Target, Calendar, Bell, Sparkles,
-  Cpu, FileText, Settings, Plus, Trash2, Edit3, Key, Lock, Unlock,
-  UserCheck, UserX, Save, Play, Check, Database, RefreshCw, Download, Info,
-  Brain, Box, Clock, Thermometer, Folder, CheckCircle, FileSpreadsheet, FileJson,
-  Network, Copy, Hash, CreditCard, BarChart2, LineChart, Mail,
-  AlertCircle, Minus, TrendingUp
+  Calendar,
+  FileText,
+  Settings,
+  Save,
+  Database,
+  RefreshCw,
+  Download,
+  Folder,
+  FileSpreadsheet,
+  FileJson
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { confirmToast, promptToast } from '../../../components/ConfirmToast';
 import { api } from '../../../services/api';
 
 const SystemSettingsTab = ({ crud }) => {
@@ -40,7 +43,7 @@ const SystemSettingsTab = ({ crud }) => {
     try {
       const data = await api.getSystemConfig();
       if (data) setSystemConfig(data);
-    } catch (err) {
+    } catch {
       console.error('Failed to load system config:', err);
     }
   };
@@ -61,12 +64,12 @@ const SystemSettingsTab = ({ crud }) => {
         ip: '127.0.0.1',
         browser: navigator.userAgent
       });
-    } catch (err) {
+    } catch {
       toast.error('Failed to save system configurations');
     }
   };
 
-  const handleLogoUpload = (e) => {
+  const _handleLogoUpload = (e) => {
     if (crud.edit === false) {
       toast.error('Access Denied: Your role does not have Edit permissions.');
       return;
@@ -108,7 +111,7 @@ const SystemSettingsTab = ({ crud }) => {
         ip: '127.0.0.1',
         browser: navigator.userAgent
       });
-    } catch (logErr) {
+    } catch {
       console.error('Failed to create audit log for backup:', logErr);
     }
   };
@@ -143,7 +146,7 @@ const SystemSettingsTab = ({ crud }) => {
     toast.success(`Exporting ${selectedImportExportCollection} as ${format.toUpperCase()}...`);
   };
 
-  const handleImportFile = async (e) => {
+  const _handleImportFile = async (e) => {
     if (crud.approve === false) {
       toast.error('Access Denied: Your role does not have Approve permissions required to import datasets.');
       return;
@@ -176,7 +179,7 @@ const SystemSettingsTab = ({ crud }) => {
 
         // Reload all
         loadAllData();
-      } catch (err) {
+      } catch {
         toast.error(`Import/Restore failed: ${err.message || 'Check file format'}`);
       }
     };

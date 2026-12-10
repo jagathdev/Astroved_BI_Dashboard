@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Brain, Cpu, Key, Box, Clock, Save, FileText,
-  Database, Thermometer, Edit3
+  Cpu,
+  Key,
+  Box,
+  Clock,
+  Save,
+  FileText,
+  Database,
+  Thermometer,
+  Edit3
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { api } from '../../services/api';
@@ -18,7 +25,7 @@ const AISettings = () => {
     enabled: true,
     prompts: ''
   });
-  const [isEditingApiKey, setIsEditingApiKey] = useState(false);
+  const [_isEditingApiKey, setIsEditingApiKey] = useState(false);
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
 
   useEffect(() => {
@@ -29,7 +36,7 @@ const AISettings = () => {
     try {
       const data = await api.getAISettings();
       if (data) setAiSettings(data);
-    } catch (err) {
+    } catch {
       console.error('Failed to load AI settings:', err);
     }
   };
@@ -53,7 +60,7 @@ const AISettings = () => {
         ip: '127.0.0.1',
         browser: navigator.userAgent
       });
-    } catch (err) {
+    } catch {
       toast.error('Failed to save AI configurations');
     }
   };

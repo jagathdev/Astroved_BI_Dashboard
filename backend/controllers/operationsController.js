@@ -2,7 +2,7 @@ import { connectMSSQL } from '../config/mssql.js';
 
 export const getOperationalDashboard = async (req, res) => {
     try {
-        const { startDate, endDate, period = 'daily', orderPage = 1, refundPage = 1, pageSize = 10 } = req.query;
+        const { startDate, endDate, _period = 'daily', orderPage = 1, refundPage = 1, pageSize = 10 } = req.query;
 
         const parsedOrderPage = parseInt(orderPage) || 1;
         const parsedRefundPage = parseInt(refundPage) || 1;

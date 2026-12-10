@@ -43,7 +43,7 @@ export const sendDashboardEmail = async ({ to, subject, imageBuffer, dateStr }) 
   }
 };
 
-const generateTableHtml = (title, headers, rows, colWidths = []) => `
+const _generateTableHtml = (title, headers, rows, colWidths = []) => `
   <div style="margin-top: 20px; border: 1px solid #e2e8f0; border-radius: 8px; width: 100%; max-width: 100%;">
     <h3 style="background-color: #f8fafc; margin: 0; padding: 12px; font-size: 16px; color: #334155; border-bottom: 1px solid #e2e8f0;">${title}</h3>
     <table style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;">
@@ -63,7 +63,7 @@ const generateTableHtml = (title, headers, rows, colWidths = []) => `
   </div>
 `;
 
-const renderTotalSales = (sales) => `
+const _renderTotalSales = (sales) => `
         <div style="text-align: center; margin-bottom: 20px;">
           <!-- Card 1 -->
           <div style="display: inline-block; width: 100%; max-width: 150px; margin: 5px; padding: 20px 10px; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); vertical-align: top; box-sizing: border-box;">

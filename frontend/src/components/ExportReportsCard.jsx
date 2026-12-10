@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Calendar, Download, FileText, FileSpreadsheet, FilePlus } from 'lucide-react';
+import { Download, FileText, FileSpreadsheet, FilePlus } from 'lucide-react';
 import html2canvasPro from 'html2canvas-pro';
 import { jsPDF } from 'jspdf';
 import { toast } from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 
-const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales', showPeriodTabs = true, className = '', onPeriodChange, onPrepareExport, onRestoreExport, exportElementId, variant = 'dropdown' }) => {
+const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales', _showPeriodTabs = true, className = '', _onPeriodChange, onPrepareExport, onRestoreExport, exportElementId, variant = 'dropdown' }) => {
   const [exportPeriod, setExportPeriod] = useState(defaultPeriod);
 
   React.useEffect(() => {
@@ -141,7 +141,7 @@ const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales',
         bestSellers,
         lowPerformers,
         currencies,
-        currencyGrowth,
+        _currencyGrowth,
         geoData,
         customerMetricsRows,
         customerMetricsLabels,
@@ -399,7 +399,7 @@ const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales',
         URL.revokeObjectURL(url);
       }, 500);
       toast.success(`${exportPeriod} CSV report downloaded successfully!`);
-    } catch (err) {
+    } catch {
       console.error("CSV Export Error:", err);
       toast.error("Failed to export CSV report: " + err.message);
     }
@@ -414,7 +414,7 @@ const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales',
         revSource,
         eventSales,
         salesByEvent,
-        quarterSpecials,
+        _quarterSpecials,
         bestSellers,
         lowPerformers,
         currencies,
@@ -838,7 +838,7 @@ const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales',
 
       XLSX.writeFile(wb, getExportFileName('xlsx'));
       toast.success(`${exportPeriod} Excel report (.xlsx) downloaded successfully!`);
-    } catch (err) {
+    } catch {
       console.error("Excel Export Error:", err);
       toast.error("Failed to export Excel report: " + err.message);
     }
@@ -878,7 +878,7 @@ const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales',
       if (onRestoreExport) {
         onRestoreExport();
       }
-    } catch (err) {
+    } catch {
       console.error("PDF Export Error:", err);
       toast.dismiss('pdfLoad');
       toast.error("Failed to export PDF report: " + err.message);
@@ -907,7 +907,7 @@ const ExportReportsCard = ({ data, defaultPeriod = 'Daily', pageTitle = 'Sales',
       try {
         const result = await onPrepareExport();
         if (result) exportData = result;
-      } catch (err) {
+      } catch {
         console.error(err);
       }
       toast.dismiss('prepLoad');

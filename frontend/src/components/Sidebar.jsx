@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  TrendingUp, ShoppingBag, Megaphone, Search, Users,
-  Filter, Activity, Sparkles, User, Calendar,
+  TrendingUp,
+  ShoppingBag,
+  Users,
+  Activity,
+  User,
+  Calendar,
   LogOut,
-  ChevronsLeft, ChevronsRight, ChevronRight,
-  Newspaper, LayoutDashboard
+  ChevronsLeft,
+  ChevronsRight,
+  Newspaper,
+  LayoutDashboard
 } from 'lucide-react';
 
 const Sidebar = ({ currentModule, setCurrentModule, collapsed, setCollapsed, mobileOpen, user, permissions, onLogout }) => {

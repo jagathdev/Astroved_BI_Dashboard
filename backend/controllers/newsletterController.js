@@ -1,9 +1,4 @@
-import Integration from '../models/Integration.js';
-import KPI from '../models/KPI.js';
-import TargetMetric from '../models/TargetMetric.js';
 import { connectMSSQL } from '../config/mssql.js';
-import { getExecutiveDashboardQuery } from '../queries/executive.sql.js';
-import { getDashboardQuery_1, getDashboardQuery_2, getDashboardQuery_3 } from '../queries/dashboardQueries.sql.js';
 
 
 export const getNewsletterDashboard = async (req, res) => {

@@ -66,7 +66,7 @@ export const api = {
     dashboardCache.clear();
     try {
       await fetch('/api/dashboard/clear-cache', { method: 'POST' });
-    } catch (e) {
+    } catch {
       console.warn('Failed to clear backend cache', e);
     }
   },
@@ -214,8 +214,6 @@ export const api = {
 
   // Dashboard Metrics
   getExecutiveDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/executive?startDate=${startDate}&endDate=${endDate}`),
-  getDailySalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/daily?startDate=${startDate}&endDate=${endDate}`),
-  getMonthlySalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/monthly?startDate=${startDate}&endDate=${endDate}`),
   getDailySalesDashboard: (dailyDate) => fetchWithCache(`/api/dashboard/sales/daily?dailyDate=${dailyDate}`),
   getMonthlySalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/monthly?startDate=${startDate}&endDate=${endDate}`),
   getBannerSalesDashboard: (startDate, endDate) => fetchWithCache(`/api/dashboard/sales/banner?startDate=${startDate}&endDate=${endDate}`),

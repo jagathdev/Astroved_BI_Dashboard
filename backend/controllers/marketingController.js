@@ -1,9 +1,5 @@
 import Integration from '../models/Integration.js';
-import KPI from '../models/KPI.js';
-import TargetMetric from '../models/TargetMetric.js';
 import { connectMSSQL } from '../config/mssql.js';
-import { getExecutiveDashboardQuery } from '../queries/executive.sql.js';
-import { getDashboardQuery_1, getDashboardQuery_2, getDashboardQuery_3 } from '../queries/dashboardQueries.sql.js';
 
 
 export const getMarketingDashboard = async (req, res) => {
@@ -188,11 +184,10 @@ export const syncMetaAds = async (req, res) => {
         { connected: true, lastSync: `Today at ${timestamp}` },
         { upsert: true }
       );
-    } catch (e) { /* offline fallback */ }
+    } catch { /* offline _fallback */ }
 
     let isLiveApi = false;
-    let apiData = null;
-
+    let _apiData = null;
     const config = metaIntegration?.config;
     const accessToken = config?.get ? config.get('accessToken') : config?.accessToken;
     const adAccountId = config?.get ? config.get('adAccountId') : config?.adAccountId;
@@ -249,7 +244,7 @@ export const syncGoogleAds = async (req, res) => {
         { connected: true, lastSync: `Today at ${timestamp}` },
         { upsert: true }
       );
-    } catch (e) { /* offline fallback */ }
+    } catch { /* offline _fallback */ }
 
     let isLiveApi = false;
 
@@ -947,8 +942,8 @@ export const getCustomerMetrics = async (req, res) => {
 
     const projectionByTraffic = revenueByTrafficSource.map(r => {
       // Simple projection run rate algorithm
-      let runRateMultiplier = 1;
-      // In real app, calculate days passed in period vs total days.
+      let _runRateMultiplier = 1;
+      // In real app, cal_culate days passed in period vs total days.
       // For now, let's use a 1.25 multiplier just to show dynamic data.
       let projected = r.revenue * 1.25;
 

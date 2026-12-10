@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState } from 'react';
 
 const DateFilterContext = createContext();
 
+// oxlint-disable-next-line react/only-export-components
 export const useDateFilter = () => useContext(DateFilterContext);
 
 export const DateFilterProvider = ({ children }) => {

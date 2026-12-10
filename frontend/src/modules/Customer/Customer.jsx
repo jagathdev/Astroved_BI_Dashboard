@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { Calendar, TrendingUp } from 'lucide-react';
 import MonthlyCustomers from './MonthlyCustomers';
 
 const Customer = () => {
-  const [activeTab, setActiveTab] = useState('daily');
+  const [_activeTab, _setActiveTab] = useState('daily');
   const userPermissions = JSON.parse(localStorage.getItem('astroved_permissions') || '{}');
   if (userPermissions && userPermissions.data && userPermissions.data.viewCustomer === false) {
     return (

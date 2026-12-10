@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useDateFilter } from '../../contexts/DateFilterContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { BarChart3, TrendingUp, Users, DollarSign, Search, Loader2, ChevronLeft, ChevronRight, Download, FileText, FileSpreadsheet, MousePointerClick, Wallet, Globe, MapPin, Map, ShoppingCart, Package } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Download, FileText, FileSpreadsheet } from 'lucide-react';
 import { api } from '../../services/api';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas-pro';
 import toast from 'react-hot-toast';
 
-const HomePageBanner = ({ showRevenue = true }) => {
+const HomePageBanner = ({ _showRevenue = true }) => {
   const { startDate, endDate } = useDateFilter();
   const { theme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,7 +62,7 @@ const HomePageBanner = ({ showRevenue = true }) => {
           netTotalUsd: row.USDNETTOTAL || 0
         }));
         setAllData(mappedData);
-      } catch (error) {
+      } catch {
         console.error('Failed to fetch banner sales data', error);
         toast.error('Failed to load banner sales data');
         setAllData([]);
@@ -100,8 +100,8 @@ const HomePageBanner = ({ showRevenue = true }) => {
   );
 
   // Pagination logic for secondary table
-  const totalPagesSec = Math.ceil(filteredData.length / SEC_ITEMS_PER_PAGE);
-  let paginatedDataSec = filteredData.slice(
+  const _totalPagesSec = Math.ceil(filteredData.length / SEC_ITEMS_PER_PAGE);
+  let _paginatedDataSec = filteredData.slice(
     (currentPageSec - 1) * SEC_ITEMS_PER_PAGE,
     currentPageSec * SEC_ITEMS_PER_PAGE
   );
@@ -220,7 +220,7 @@ const HomePageBanner = ({ showRevenue = true }) => {
       pdf.save(`banner_sales_report_${startDate}_${endDate}.pdf`);
 
       toast.success('PDF generated successfully', { id: loadingToast });
-    } catch (error) {
+    } catch {
       console.error('Error generating PDF:', error);
       toast.error('Failed to generate PDF', { id: loadingToast });
     }

@@ -1,10 +1,10 @@
 import React from 'react';
 import KPICard from '../../components/KPICard';
 import { useDateFilter } from '../../contexts/DateFilterContext';
-import { Activity, Users, FileText, Clock, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { Activity, FileText, Monitor, Smartphone, Tablet } from 'lucide-react';
 
 const GoogleAnalytics = () => {
-  const { startDate, endDate } = useDateFilter();
+  const { _startDate, _endDate } = useDateFilter();
 
   const mockData = {
     kpis: {

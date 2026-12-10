@@ -1,8 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import EChartWrapper from '../../charts/EChartWrapper';
 import { useDateFilter } from '../../contexts/DateFilterContext';
 import {
-  Target, Download, FileSpreadsheet, FileText, FilePlus, Sparkles, Loader2, Calendar, Database, X, Search
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Calendar,
+  Database,
+  X,
+  Search
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { api } from '../../services/api';
@@ -14,14 +20,14 @@ import { usePagination } from '../../hooks/usePagination';
 import { formatDollar } from '../../services/mockData';
 
 const Executive = () => {
-  const { startDate, endDate, compareEnabled, getCompareDates, selectPreset, datePreset } = useDateFilter();
+  const { startDate, endDate, _compareEnabled, _getCompareDates, selectPreset, _datePreset } = useDateFilter();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showQueryModal, setShowQueryModal] = useState(false);
 
   const [operationalData, setOperationalData] = useState(null);
   const [orderPage, setOrderPage] = useState(1);
-  const [refundPage, setRefundPage] = useState(1);
+  const [refundPage, _setRefundPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);  // States for card-level dropdown filters
   const [revenueOverviewFilter, setRevenueOverviewFilter] = useState('This Week');
   const [categoryFilter, setCategoryFilter] = useState('This Month');
@@ -120,7 +126,7 @@ const Executive = () => {
         if (active) {
           setData(result);
         }
-      } catch (err) {
+      } catch {
         console.error('Failed to load executive dashboard data:', err);
       } finally {
         if (active) {
@@ -145,7 +151,7 @@ const Executive = () => {
         if (active) {
           setOperationalData(res);
         }
-      } catch (err) {
+      } catch {
         console.error('Failed to load operational data for executive dashboard:', err);
       }
     };
@@ -183,7 +189,7 @@ const Executive = () => {
 
   const topProductsPage = usePagination(filteredTopProducts, isExportingPDF ? 9999 : 10);
 
-  const recentOrdersPage = usePagination(
+  const _recentOrdersPage = usePagination(
     data ? (
       recentOrdersFilter === 'Today' || recentOrdersFilter === 'Daily' ? data.recentOrdersDay :
         recentOrdersFilter === 'This Week' || recentOrdersFilter === 'Weekly' ? data.recentOrdersWeek :
@@ -244,7 +250,7 @@ const Executive = () => {
     recentOrdersWeek,
     recentOrdersMonth,
     recentOrdersYear,
-    targetComparison,
+    _targetComparison,
     traffic,
     trafficDay,
     trafficWeek,
@@ -255,7 +261,7 @@ const Executive = () => {
   const userPermissions = JSON.parse(localStorage.getItem('astroved_permissions') || '{}');
   const showRevenue = !userPermissions || !userPermissions.data || userPermissions.data.viewRevenue !== false;
 
-  const handleQuickDownload = async (reportName) => {
+  const _handleQuickDownload = async (reportName) => {
     if (userPermissions?.data?.download === false) {
       toast.error('Access Denied: Your role profile does not have permission to Download files.');
       return;
@@ -294,7 +300,7 @@ const Executive = () => {
         browser: navigator.userAgent
       }).catch(err => console.error("Audit log failed:", err));
 
-    } catch (err) {
+    } catch {
       console.error(err);
       toast.error(`Failed to download ${reportName}`);
     }
@@ -416,7 +422,7 @@ const Executive = () => {
     // This Year / Yearly
     return topProductsYear || [];
   };
-  const currentTopProducts = getTopProductsData();
+  const _currentTopProducts = getTopProductsData();
 
   // 5. Recent Orders
   const getRecentOrdersData = (filterOverride) => {
@@ -436,7 +442,7 @@ const Executive = () => {
     // This Year / Yearly
     return recentOrdersYear || [];
   };
-  const currentRecentOrders = getRecentOrdersData();
+  const _currentRecentOrders = getRecentOrdersData();
 
   // 6. Revenue vs Target Comparison
   const getTargetComparisonData = (filterOverride) => {
@@ -494,7 +500,7 @@ const Executive = () => {
     if (typeof dateVal !== 'string') {
       try {
         return new Date(dateVal).toISOString().split('T')[0];
-      } catch (e) {
+      } catch {
         return new Date().toISOString().split('T')[0];
       }
     }
@@ -637,7 +643,7 @@ const Executive = () => {
         URL.revokeObjectURL(url);
       }, 500);
       toast.success(`${exportPeriod} CSV report downloaded successfully!`);
-    } catch (err) {
+    } catch {
       console.error("CSV Export Error:", err);
       toast.error("Failed to export CSV report: " + err.message);
     }
@@ -764,7 +770,7 @@ const Executive = () => {
       const fileName = getExportFileName('xlsx');
       XLSX.writeFile(wb, fileName);
       toast.success(`${period} Excel report (.xlsx) downloaded successfully!`);
-    } catch (err) {
+    } catch {
       console.error("Excel Export Error:", err);
       toast.error("Failed to export Excel report: " + err.message);
     }
@@ -799,7 +805,7 @@ const Executive = () => {
 
       pdf.save(getExportFileName('pdf'));
       toast.success(`${exportPeriod} PDF report downloaded!`, { id: "pdf-export" });
-    } catch (err) {
+    } catch {
       console.error("PDF Export Error:", err);
       toast.error("Failed to export PDF report: " + err.message, { id: "pdf-export" });
     } finally {
@@ -833,14 +839,14 @@ const Executive = () => {
         ip: '127.0.0.1',
         browser: navigator.userAgent
       }).catch(err => console.error("Audit log failed:", err));
-    } catch (err) {
+    } catch {
       console.error("Export Click Error:", err);
       toast.error("Export error: " + err.message);
     }
   };
 
   // Mini Sparkline Options
-  const makeSparklineOption = (color, dataValues) => ({
+  const _makeSparklineOption = (color, dataValues) => ({
     grid: { left: 0, right: 0, top: 5, bottom: 5 },
     xAxis: { type: 'category', show: false },
     yAxis: { type: 'value', show: false },
@@ -922,7 +928,7 @@ const Executive = () => {
     ]
   };
 
-  const refundsOption = {
+  const _refundsOption = {
     tooltip: { trigger: 'axis' },
     grid: { left: '5%', right: '5%', bottom: '3%', containLabel: true },
     xAxis: { type: 'category', data: currentRefunds.map(d => d.date), axisLine: { show: false } },
@@ -930,7 +936,7 @@ const Executive = () => {
     series: [{ name: 'Refunds ($)', type: 'bar', data: currentRefunds.map(d => d.revenue), itemStyle: { color: '#f59e0b', borderRadius: [4, 4, 0, 0] } }]
   };
 
-  const cancellationsOption = {
+  const _cancellationsOption = {
     tooltip: { trigger: 'axis' },
     grid: { left: '5%', right: '5%', bottom: '3%', containLabel: true },
     xAxis: { type: 'category', data: currentCancellations.map(d => d.date), axisLine: { show: false } },
@@ -940,7 +946,7 @@ const Executive = () => {
 
   // 2. Donut: Category Option
   const totalCategoryVal = currentCategories.reduce((sum, c) => sum + c.raw, 0);
-  const formattedTotalCategory = formatDollar(totalCategoryVal).trim();
+  const _formattedTotalCategory = formatDollar(totalCategoryVal).trim();
 
   const categoryOption = {
     tooltip: { trigger: 'item', formatter: '{b}: {d}%' },
@@ -990,7 +996,7 @@ const Executive = () => {
 
   // 3. Donut: Channel Option
   const totalChannelVal = currentChannels.reduce((sum, c) => sum + c.raw, 0);
-  const formattedTotalChannel = formatDollar(totalChannelVal).trim();
+  const _formattedTotalChannel = formatDollar(totalChannelVal).trim();
 
   const channelOption = {
     tooltip: { trigger: 'item', formatter: '{b}: {d}%' },
@@ -1076,7 +1082,7 @@ const Executive = () => {
   };
 
   // 5. Traffic Overview Option
-  const trafficOverviewOption = {
+  const _trafficOverviewOption = {
     grid: { left: 0, right: 0, top: 5, bottom: 5 },
     xAxis: { type: 'category', show: false },
     yAxis: { type: 'value', show: false },
